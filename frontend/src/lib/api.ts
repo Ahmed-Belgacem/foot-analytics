@@ -1,0 +1,30 @@
+import type { Match, MatchDetail, MatchAnalysis } from "./types";
+
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+async function get<T>(path: string): Promise<T> {
+  // The Next.js rewrite proxies /api/* -> backend when running same-origin.
+  // When NEXT_PUBLIC_API_URL is set, call it directly.
+  const url = API_BASE ? `${API_BASE}${path}` : path;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`API ${path} -> ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function fetchUpcomingMatches(limit = 20): Promise<Match[]> {
+  const data = await get<{ matches: Match[] }>(
+    `/matches?upcoming=true&limit=${limit}`
+  );
+  return data.matches;
+}
+
+export async function fetchMatch(id: string | number): Promise<MatchDetail> {
+  return get<MatchDetail>(`/matches/${id}`);
+}
+
+export async function fetchMatchAnalysis(id: string | number): Promise<MatchAnalysis> {
+  return get<MatchAnalysis>(`/matches/${id}/analysis`);
+}

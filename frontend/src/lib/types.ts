@@ -1,0 +1,110 @@
+export interface Team {
+  id: number;
+  name: string;
+  short_name?: string | null;
+  elo_rating?: number | null;
+}
+
+export interface Odds {
+  id: number;
+  bookmaker: string;
+  home_win?: number | null;
+  draw?: number | null;
+  away_win?: number | null;
+  over_2_5?: number | null;
+  under_2_5?: number | null;
+  timestamp: string;
+}
+
+export interface Match {
+  id: number;
+  season: string;
+  matchday?: number | null;
+  date: string;
+  time?: string | null;
+  home_team_id: number;
+  away_team_id: number;
+  home_goals?: number | null;
+  away_goals?: number | null;
+  status: string;
+  home_team?: Team;
+  away_team?: Team;
+}
+
+export interface MatchDetail extends Match {
+  odds: Odds[];
+  predictions: Prediction[];
+}
+
+export interface Prediction {
+  id: number;
+  home_win_prob: number;
+  draw_prob: number;
+  away_win_prob: number;
+  over_2_5_prob?: number | null;
+  under_2_5_prob?: number | null;
+  expected_home_goals?: number | null;
+  expected_away_goals?: number | null;
+  confidence_score?: number | null;
+  model_version?: string | null;
+  generated_at: string;
+}
+
+export interface FormBlock {
+  played: number;
+  results: string[];
+  points: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  goals_for: number;
+  goals_against: number;
+  points_per_game: number;
+}
+
+export interface WinRate {
+  played: number;
+  win_rate: number;
+  draw_rate: number;
+  loss_rate: number;
+}
+
+export interface GoalsAvg {
+  played: number;
+  for_per_game: number;
+  against_per_game: number;
+}
+
+export interface TeamStats {
+  form5: FormBlock;
+  form10: FormBlock;
+  win_rate: WinRate;
+  win_rate_home: WinRate;
+  win_rate_away: WinRate;
+  goals_overall: GoalsAvg;
+  goals_recent10: GoalsAvg;
+  goals_recent5: GoalsAvg;
+}
+
+export interface MatchAnalysis {
+  match_id: number;
+  date: string;
+  status: string;
+  home_team?: string | null;
+  away_team?: string | null;
+  home_goals?: number | null;
+  away_goals?: number | null;
+  home_stats?: TeamStats;
+  away_stats?: TeamStats;
+  prediction?: {
+    home_win: number;
+    draw: number;
+    away_win: number;
+    over_2_5: number;
+    under_2_5: number;
+    expected_home_goals: number;
+    expected_away_goals: number;
+    model_fit_span?: string;
+    confidence?: number;
+  };
+}

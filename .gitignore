@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.ipynb_checkpoints/
+
+# Node
+node_modules/
+.next/
+.nuxt/
+dist/
+out/
+
+# Env
+.env
+.env.local
+
+# Data
+backend/data/*.csv
+*.db
+*.sqlite
+
+# IDE
+.vscode/
+.idea/
+
+# Build caches
+*.tsbuildinfo
+
+# OS
+.DS_Store
