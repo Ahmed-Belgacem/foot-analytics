@@ -129,6 +129,7 @@ export interface OverUnderValue {
   prob?: number | null;
   bookmaker?: string | null;
   decimal_odds?: number | null;
+  implied_prob?: number | null;
   ev_percent?: number | null;
   kelly_fraction?: number | null;
   value: boolean;

@@ -53,6 +53,9 @@ def compute_outcome_picks(match: Match, pred: Prediction, odds_rows: list[Odds],
             if cur is None or price > cur["odds"]:
                 best[outcome] = {"odds": price, "bookmaker": row.bookmaker}
 
+    # margin-removed implied probs across the full 1X2 set
+    implied = _implied_norm({o: b["odds"] for o, b in best.items()})
+
     picks = []
     for outcome in OUTCOMES:
         b = best.get(outcome)
@@ -60,21 +63,21 @@ def compute_outcome_picks(match: Match, pred: Prediction, odds_rows: list[Odds],
         model_prob = getattr(pred, col)
         picks.append(
             _build_pick(
-                outcome, _key_for(match, outcome), model_prob, b, min_ev
+                outcome, _key_for(match, outcome), model_prob, b, min_ev,
+                implied_prob=implied.get(outcome),
             )
         )
     return picks
 
 
-def _build_pick(outcome: str, team: str, model_prob: float, best: dict | None, min_ev: float) -> dict:
+def _build_pick(outcome: str, team: str, model_prob: float, best: dict | None, min_ev: float,
+                implied_prob: float | None = None) -> dict:
     if best is None:
         return {"outcome": outcome, "team": team, "available": False, "value": False}
     odds = best["odds"]
-    implied_norm = 1.0 / odds  # single-outcome implied; full normalization only for 1X2 set
-    # Correct margin-removal needs the 1X2 set; we approximate single-outcome by
-    # dividing by the average overround later in the frontend. Here use raw EV.
+    implied_prob = implied_prob if implied_prob is not None else 1.0 / odds
     ev = model_prob * odds - 1
-    edge = model_prob - (1.0 / odds)
+    edge = model_prob - implied_prob
     return {
         "outcome": outcome,
         "team": team,
@@ -82,7 +85,7 @@ def _build_pick(outcome: str, team: str, model_prob: float, best: dict | None, m
         "model_prob": round(model_prob, 4),
         "bookmaker": best["bookmaker"],
         "decimal_odds": odds,
-        "implied_prob": round(1.0 / odds, 4),
+        "implied_prob": round(implied_prob, 4),
         "fair_odds": round(1.0 / model_prob, 2) if model_prob > 0 else None,
         "edge": round(edge, 4),
         "ev_percent": round(ev * 100, 1),
@@ -101,15 +104,26 @@ def compute_over_under(match: Match, pred: Prediction, odds_rows: list[Odds], mi
         if row.under_2_5 and (best_under is None or row.under_2_5 > best_under[0]):
             best_under = (row.under_2_5, row.bookmaker)
 
+    # margin-removed implied across the two-way market (over/under pair)
+    raw = {}
+    if best_over:
+        raw["over"] = best_over[0]
+    if best_under:
+        raw["under"] = best_under[0]
+    implied = _implied_norm(raw)
+
     def side(prob, pr):
         if not pr:
             return None
         odds, bm = pr
         ev = prob * odds - 1
+        imp = implied.get("over" if pr is best_over else "under")
+        edge = prob - (imp if imp is not None else 1 / odds)
         return {
             "line": 2.5, "prob": round(prob, 4), "bookmaker": bm,
-            "decimal_odds": odds, "ev_percent": round(ev * 100, 1),
-            "kelly_fraction": round(_kelly(prob - 1 / odds, odds), 4),
+            "decimal_odds": odds, "implied_prob": round(imp, 4) if imp is not None else None,
+            "ev_percent": round(ev * 100, 1),
+            "kelly_fraction": round(_kelly(edge, odds), 4),
             "value": ev >= min_ev,
         }
     return {"over": side(pred.over_2_5_prob, best_over),
