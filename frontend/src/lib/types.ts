@@ -157,3 +157,65 @@ export interface ValueBet {
   decimal_odds: number;
   ev_percent: number;
 }
+
+export interface StandingRowData {
+  position: number;
+  team_id: number;
+  team_name: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goals_for: number;
+  goals_against: number;
+  goal_difference: number;
+  points: number;
+}
+
+export interface StandingsData {
+  season: string;
+  rows: StandingRowData[];
+}
+
+export interface TeamRecord {
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goals_for: number;
+  goals_against: number;
+  goal_difference: number;
+  points: number;
+  points_per_game: number;
+}
+
+export interface TeamResult {
+  match_id: number;
+  date: string;
+  home: boolean;
+  opponent: string;
+  goals_for: number;
+  goals_against: number;
+  result: "W" | "D" | "L";
+}
+
+export interface TeamUpcoming {
+  match_id: number;
+  date: string;
+  home: string;
+  away: string;
+  is_home: boolean;
+  opponent: string;
+}
+
+export interface TeamProfile {
+  team: { id: number; name: string; short_name?: string | null };
+  season: string;
+  position: number | null;
+  record: TeamRecord;
+  form: string[];
+  home_record: Omit<TeamRecord, "points_per_game">;
+  away_record: Omit<TeamRecord, "points_per_game">;
+  recent_results: TeamResult[];
+  upcoming: TeamUpcoming[];
+}

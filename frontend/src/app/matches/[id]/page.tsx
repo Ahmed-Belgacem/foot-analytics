@@ -63,9 +63,17 @@ export default async function MatchPage({
           </span>
         </div>
         <h1 className="flex items-center justify-between gap-4 text-xl font-bold">
-          <span className="flex-1 text-left">{match.home_team?.name}</span>
+          <span className="flex-1 text-left">
+            <a href={`/teams/${match.home_team_id}`} className="transition-colors hover:text-[var(--color-brand)]">
+              {match.home_team?.name}
+            </a>
+          </span>
           <span className="text-[var(--color-text-dim)]">vs</span>
-          <span className="flex-1 text-right">{match.away_team?.name}</span>
+          <span className="flex-1 text-right">
+            <a href={`/teams/${match.away_team_id}`} className="transition-colors hover:text-[var(--color-brand)]">
+              {match.away_team?.name}
+            </a>
+          </span>
         </h1>
         {match.season && (
           <div className="mt-1 text-center text-xs text-[var(--color-text-dim)]">{match.season}</div>

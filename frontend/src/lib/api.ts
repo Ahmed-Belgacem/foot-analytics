@@ -1,4 +1,12 @@
-import type { Match, MatchDetail, MatchAnalysis, MatchValue, ValueBet } from "./types";
+import type {
+  Match,
+  MatchDetail,
+  MatchAnalysis,
+  MatchValue,
+  ValueBet,
+  StandingsData,
+  TeamProfile,
+} from "./types";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -46,4 +54,15 @@ export async function fetchValueBetsToday(
 ): Promise<ValueBet[]> {
   const data = await get<ValueBet[]>(`/values/today?min_ev=${minEv}&limit=${limit}`);
   return data;
+}
+
+export async function fetchStandings(season: string): Promise<StandingsData> {
+  return get<StandingsData>(`/standings?season=${encodeURIComponent(season)}`);
+}
+
+export async function fetchTeam(
+  id: string | number,
+  season: string
+): Promise<TeamProfile> {
+  return get<TeamProfile>(`/teams/${id}?season=${encodeURIComponent(season)}`);
 }

@@ -19,6 +19,17 @@ export default function RootLayout({
             <a href="/" className="text-lg font-bold tracking-tight">
               <span className="text-[var(--color-brand)]">⚽ Foot</span> Analytics
             </a>
+            <nav className="flex items-center gap-4 text-sm">
+              <a href="/" className="text-[var(--color-text-dim)] transition-colors hover:text-[var(--color-brand)]">
+                Matches
+              </a>
+              <a
+                href="/standings"
+                className="text-[var(--color-text-dim)] transition-colors hover:text-[var(--color-brand)]"
+              >
+                Standings
+              </a>
+            </nav>
           </div>
         </header>
         <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
