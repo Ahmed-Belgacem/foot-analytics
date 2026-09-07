@@ -3,9 +3,18 @@
 Estimates per-team attack/defence strengths by maximum-likelihood with a
 Ridge (L2) penalty on attack/defence, then derives 1X2 and O/U probabilities.
 
-Model (Dixon-Coles style, no low-score correlation term for now):
+Model (Dixon-Coles style):
   log(lambda_home) = mu + att[home] - def[away] + home_adv
   log(lambda_away) = mu + att[away] - def[home] - home_adv
+
+With ``dc=True`` the low-score correlation parameter rho is estimated alongside
+att/def (Dixon & Coles 1997); it multiplies the joint Poisson probability for the
+(0,0),(1,0),(0,1),(1,1) cells:
+
+  tau(0,0) = 1 - lambda*mu*rho
+  tau(1,0) = 1 + mu*rho
+  tau(0,1) = 1 + lambda*rho
+  tau(1,1) = 1 - rho
 
 Fit via scipy minimize on the negative Poisson log-likelihood + L2 penalty.
 """
@@ -21,9 +30,24 @@ def poisson_pmf(lam: float, max_goals: int) -> np.ndarray:
     return np.array([exp(-lam) * (lam**k) / factorial(k) for k in range(max_goals + 1)])
 
 
+def _dc_tau(x, y, lh, la, rho):
+    """Dixon-Coles low-score adjustment factor for cells 0-0,1-0,0-1,1-1."""
+    if (x, y) == (0, 0):
+        return 1.0 - lh * la * rho
+    if (x, y) == (1, 0):
+        return 1.0 + la * rho
+    if (x, y) == (0, 1):
+        return 1.0 + lh * rho
+    if (x, y) == (1, 1):
+        return 1.0 - rho
+    return 1.0
+
+
 class PoissonModel:
-    def __init__(self, reg: float = 0.5):
+    def __init__(self, reg: float = 0.5, dc: bool = False):
         self.reg = reg
+        self.dc = dc
+        self.rho_ = 0.0
         self.teams_: list[str] = []
 
     def fit(self, df: pd.DataFrame, weights: np.ndarray | None = None):
@@ -40,6 +64,7 @@ class PoissonModel:
             self.idx_ = {}
             self.att_neutral_ = 0.0
             self.deff_neutral_ = 0.0
+            self.rho_ = 0.0
             return
 
         home_i = df["home_team"].map(idx).to_numpy()
@@ -59,14 +84,14 @@ class PoissonModel:
 
         # Parameters: att[0..n), def[0..n), home_adv, then we fix mean-att=0.
         # To keep identified, tie att[-1]=0 and def[-1]=0, reduce dimension.
-        # We'll optimize att[0..n-2], def[0..n-2], home_adv and set last to 0.
         k = n - 1  # free attack/defence entries
+        n_rho = 1 if self.dc else 0
 
         def nll(params):
-            # params: att_free[0..k), def_free[0..k), home_adv
             att_free = params[:k]
             deff_free = params[k:2 * k]
             home_adv = params[2 * k]
+            rho = params[2 * k + 1] if self.dc else None
             att = np.concatenate([att_free, [0.0]])
             deff = np.concatenate([deff_free, [0.0]])
 
@@ -77,11 +102,17 @@ class PoissonModel:
 
             # weighted negative log-likelihood + L2 penalty on att/def
             nll_ = -(w * (yh * np.log(lh) + ya * np.log(la) - lh - la)).sum()
+            if self.dc and rho is not None:
+                # add the Dixon-Coles tau correction for the four low-score cells
+                dc_adj = np.zeros(len(yh))
+                for xi, yi, lhi, lai in zip(range(len(yh)), range(len(ya)), lh, la):
+                    dc_adj[xi] = _dc_tau(int(yh[xi]), int(ya[xi]), lhi, lai, rho)
+                dc_adj = np.maximum(dc_adj, 1e-9)
+                nll_ = nll_ - (w * np.log(dc_adj)).sum()
             penalty = self.reg * (np.sum(att ** 2) + np.sum(deff ** 2))
             return nll_ + penalty
 
-        x0 = np.zeros(2 * k + 1)
-        # home_adv init
+        x0 = np.zeros(2 * k + 1 + n_rho)
         x0[2 * k] = home_adv_est
 
         res = opt.minimize(nll, x0, method="L-BFGS-B")
@@ -94,6 +125,7 @@ class PoissonModel:
         self.att_ = np.concatenate([att_free, [0.0]])
         self.deff_ = np.concatenate([deff_free, [0.0]])
         self.home_adv_ = res.x[2 * k]
+        self.rho_ = res.x[2 * k + 1] if self.dc else 0.0
         self.idx_ = idx
 
     def expected_goals(self, home: str, away: str) -> tuple[float, float]:
@@ -107,6 +139,12 @@ class PoissonModel:
         la = np.exp(self.base_ + attacker_away - def_home - self.home_adv_)
         return float(lh), float(la)
 
+    def _joint(self, a: int, b: int, lh: float, la: float, ph, pa) -> float:
+        p = ph[a] * pa[b]
+        if self.dc:
+            p *= _dc_tau(a, b, lh, la, self.rho_)
+        return p
+
     def predict_proba(self, home: str, away: str, max_goals: int = 12) -> dict:
         lh, la = self.expected_goals(home, away)
         ph = poisson_pmf(lh, max_goals)
@@ -115,7 +153,7 @@ class PoissonModel:
         p_home = p_draw = p_away = p_over = 0.0
         for a in range(max_goals + 1):
             for b in range(max_goals + 1):
-                p = ph[a] * pa[b]
+                p = self._joint(a, b, lh, la, ph, pa)
                 if a > b:
                     p_home += p
                 elif a == b:

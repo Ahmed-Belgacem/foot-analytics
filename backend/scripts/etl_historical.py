@@ -21,8 +21,8 @@ from app.db.session import SessionLocal
 from app.models.models import Team, Match, Odds, MatchStatus
 
 
-# Seasons to load (option A: recent seasons for fast modeling start).
-SEASONS = ["2021-22", "2022-23", "2023-24", "2024-25"]
+# Load every season available in the data package (1993-94 .. latest finished).
+SEASONS = None  # derived from the dataset in main()
 
 # Bookmakers to persist closing 1X2 / O/U 2.5 odds for.
 BOOKMAKERS = ["pinnacle", "bet365", "market_max", "market_avg"]
@@ -146,8 +146,9 @@ def main():
     try:
         results = pl.load_results()
         results_with_odds = pl.load_results_with_odds()
-
-        for season in SEASONS:
+        seasons = SEASONS or sorted(results["season"].unique().tolist())
+        print(f"Loading {len(seasons)} seasons ({results['season'].nunique()} total): {seasons[0]}..{seasons[-1]}")
+        for season in seasons:
             print(f"Processing {season}...")
             r = results[results["season"] == season]
             o = results_with_odds[results_with_odds["season"] == season]

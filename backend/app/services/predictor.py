@@ -5,6 +5,7 @@ by fitting the Poisson model on all data strictly before the match date.
 import os
 import sys
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -29,8 +30,12 @@ def predict_match(home_team: str, away_team: str, match_date, all_df: pd.DataFra
 
     train = _all_before(all_df, up_to)
 
+    # time-decay weights matching the validated backtest config (decay=400d)
+    age_days = (up_to - train["date"]).dt.days.clip(lower=0)
+    weights = np.exp(-age_days / 400.0)
+
     model = PoissonModel(reg=0.5)
-    model.fit(train)
+    model.fit(train, weights=weights)
     probs = model.predict_proba(home_team, away_team)
     probs["model_fit_span"] = f"{train['season'].min() if len(train) else 'n/a'} - {train['season'].max() if len(train) else 'n/a'}"
 

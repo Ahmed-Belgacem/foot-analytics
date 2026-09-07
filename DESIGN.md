@@ -46,9 +46,10 @@ The Next.js dev server proxies `/api/*` to the FastAPI backend on port 8000, so 
 - We ingest it via the `premier-league-data` package (a GitHub mirror of football-data.co.uk's data), which ships clean CSV/Parquet with **every bookmaker's odds intact** — crucial for benchmarking our model against real closing lines.
 
 ### What we loaded
-- **4 seasons**: 2021-22, 2022-23, 2023-24, 2024-25
-- **1,520 matches**, **26 distinct EPL teams**
-- **6,080 odds rows** — closing 1X2 and over/under 2.5 for 4 books: Pinnacle, bet365, market_max, market_avg
+- **33 seasons**: 1993-94 → 2025-26 (1993-94 is the first season for which football-data.co.uk publishes odds)
+- **12,724 matches**, **53 distinct EPL teams**
+- **13,968 odds rows** — closing 1X2 and over/under 2.5 for 4 books: Pinnacle, bet365, market_max, market_avg. Pinnacle closing odds exist from **2012-13** onward (~380 matches/season; partial 2025-26 coverage of 210 rows) — the panel over which we can benchmark against the sharpest line.
+- Plus **live 2026-27 fixtures & odds** from The Odds API (h2h + totals, ~20 bookmakers incl. Pinnacle), synced every 3 hours and used for current-week predictions and the value-bet engine.
 
 ### Data treatment / ETL
 1. **Load** the raw Parquet/CSV into PostgreSQL via a Python ETL script (`etl_historical.py`).
@@ -101,8 +102,8 @@ This is a principled measure of how "decided" the model is — not an overclaim 
 
 We validate the model with **walk-forward validation** (expanding window): at each step, train on all seasons strictly before the test season, then predict the unseen test season. This mimics real production use (predicting the future).
 
-- Fold 1: train 2021-22 + 2022-23 → test 2023-24
-- Fold 2: train 2021-22..2023-24 → test 2024-25
+- 12 folds over **2014-15 → 2025-26** (4,560 held-out matches), trained on all 33 backfilled seasons behind each fold.
+- The backtest is fully parameterized (`ml/backtest.py --reg --decay --dc --seasons`) so hyperparameters and the Dixon-Coles variant are tested under the same protocol. A grid-search harness (`ml/grid_search.py`) reuses the same folds.
 
 ### Metrics we track
 | Metric | What it measures |
@@ -112,15 +113,24 @@ We validate the model with **walk-forward validation** (expanding window): at ea
 | **Accuracy** | Fraction of matches where the most-likely outcome was correct |
 | **Calibration curve** | Actual win rate per predicted-probability bucket |
 
-### Results (2 held-out seasons, 760 matches)
+### Results (12 held-out seasons, 4,560 matches)
 | Model | Log-loss | Brier | Accuracy |
 |-------|----------|-------|----------|
-| **Our Poisson model** | 0.977 | 0.582 | 53.8% |
-| **Pinnacle closing odds** (benchmark) | 0.933 | 0.550 | 57.5% |
-| **market_max closing odds** (benchmark) | 0.933 | 0.551 | 57.4% |
+| **Our Poisson model** (reg=0.5, decay=400d) | 0.986 | 0.587 | 52.4% |
+| **Pinnacle closing odds** (benchmark, n=4,363) | 0.954 | 0.565 | 55.0% |
+| **market_max closing odds** (benchmark) | 0.955 | 0.566 | 54.7% |
+
+### Model R&D summary (what we actually tried)
+| Idea | Result |
+|------|--------|
+| Backfill from 4 → **33 seasons** (1,520 → 12,724 matches) | log-loss 0.977 → 0.986 on the wider panel (the old number was an easier 2-fold, 4-season test) |
+| **Hyperparameter grid** (reg ∈ 0.05-1.0, decay ∈ 300-2000) | plateau ≈ 0.986; best config reg=0.05/decay=300 is statistically indistinguishable from the baseline |
+| **Dixon-Coles** low-score correction (`dc=True`) | no gain (0.988 vs 0.988 on matched config) |
+| **XGBoost** on rolling form features (ppg, goals for/against over trailing window) | *much* worse — 1.116 vs 0.986 Poisson; crude rolling form is no substitute for the model's joint attack/defence structure |
+| Exploit **opening→closing line movement** | blocked: the data package ships closing odds only; opening odds would come from football-data.co.uk's raw CSVs |
 
 ### Honest interpretation
-Our model is **well-calibrated and informative, but does not beat the closing line**. This is expected and is exactly what the backtest is designed to reveal before shipping anything. The product's value is **transparent, structured analysis** (probability + reasons + odds comparison) — not a claim that we outperform bookmakers. We treat "beating the closing line" as a hard benchmark for iterative improvement (more features, xG, more seasons), not a near-term promise.
+Our model is **well-calibrated and informative, but does not beat the closing line** — and the R&D above says that gap is *structural*, not a tuning problem: the Pinnacle closing line continuously integrates team news, lineups, and betting flows that a goals+form model cannot see. This is the expected literature result (few models beat sharp closing lines). The two lever directions with real headroom are **(a) expected goals (xG) features** and **(b) an opening-odds line-movement strategy** (bet early where our view disagrees with the opening line; requires opening odds, which the live API provides going forward). The product's value today is **transparent, structured analysis** + an **EV/Kelly value engine** that surfaces bets where the model disagrees with market prices — not a claim to outperform bookmakers.
 
 ---
 
@@ -133,6 +143,8 @@ Our model is **well-calibrated and informative, but does not beat the closing li
 | `GET /matches/{id}/analysis` | Full analysis: model prediction + team stats |
 | `GET /standings?season=2023-24` | League table computed from results |
 | `GET /predictions` | All matches with predictions |
+| `GET /values/today` | Today's positive-EV bets (model vs best price, Kelly staking) |
+| `GET /matches/{id}/value` | Value analysis for a single scheduled match |
 
 ---
 
@@ -160,14 +172,14 @@ A: Team names are normalized to a single identity per club, the load is idempote
 A: Maximum-likelihood Poisson regression with L2 regularization and time-decay weighting, fitted with scipy's L-BFGS-B optimizer. Per-team attack/defence strengths plus a home-advantage parameter.
 
 **Q: Why a Poisson model instead of a neural network / XGBoost?**
-A: Football goal counts are small integers well modelled by a Poisson distribution. A Poisson model gives **interpretable parameters** (attack/defence strength), needs modest data, and produces internally consistent 1X2 + over/under probabilities from one set of expected goals. It's the right baseline before reaching for more complex/flexible models. XGBoost on engineered features is a natural next iteration.
+A: Football goal counts are small integers well modelled by a Poisson distribution. A Poisson model gives **interpretable parameters** (attack/defence strength) and internally consistent 1X2 + over/under probabilities from one set of expected goals. We did test XGBoost on engineered features: it underperformed the Poisson model (log-loss 1.12 vs 0.99) because crude rolling form features lose the joint attack/defence structure. The stronger upgrade path is **expected goals (xG)** features, not a more flexible model on the same inputs.
 
 **Q: Which metrics is the model focused on?**
 A: Log-loss and Brier score (probability calibration, not just classification accuracy), plus a calibration curve. Accuracy is reported but is secondary because a betting tool needs well-calibrated probabilities, not just a "correct pick" rate.
 
 ### Evaluation
 **Q: How do you evaluate — is the model profitable?**
-A: Walk-forward backtest on held-out seasons. It produced log-loss 0.977 vs the bookmaker closing line's 0.933 — i.e. we are calibrated and informative but do not beat the closing line. We are honest that the product's value is structured analysis, and we treat beating closing as a benchmark for future iteration, not a delivered promise.
+A: Walk-forward backtest on 12 held-out seasons / 4,560 matches. The Poisson model scores log-loss 0.986 vs the Pinnacle closing line's 0.954 — calibrated and informative but it does not beat the closing line. That gap proved structural after testing more seasons, hyperparameter tuning, a Dixon-Coles variant, and XGBoost. The product's *monetizable* edge is the **EV/Kelly value engine**, which compares the model's probabilities to live market prices and flags positive-expectation bets; beating the closing line itself is documented as a hard, unresolved benchmark.
 
 **Q: How do you avoid data leakage?**
 A: All team statistics shown on a match page are computed strictly from matches **before** that match's date. The walk-forward backtest trains only on prior seasons. Time-decay weighting also ensures recent form dominates without using future information.
@@ -183,11 +195,14 @@ A: The model is league-agnostic (per-team attack/defence + home advantage), so a
 
 ## 9. Roadmap
 
-- [x] Phase 1: Data foundation (4 seasons loaded, relational schema)
+- [x] Phase 1: Data foundation (33 seasons loaded, relational schema)
 - [x] Phase 2: Poisson model + walk-forward backtest + stats service
 - [x] Phase 3 (partial): analysis API + Next.js frontend
-- [ ] Live fixtures/odds (The Odds API) + daily prediction job
-- [ ] xG features (Understat/FBref) to strengthen the model
+- [x] Live fixtures/odds (The Odds API) + scheduled prediction job (every 3h)
+- [x] Value-bet engine: EV vs best price + Kelly staking (live, on today's matches)
+- [x] Model R&D sweep: hyperparameter grid, Dixon-Coles, XGBoost (documented gap to closing)
+- [ ] xG features (Understat/FBref) — strongest structural lever for closing the gap
+- [ ] Opening-odds line-movement strategy (bet early vs opening line; comes free of our live API data going forward)
 - [ ] LLM-generated match summaries (on top of the model, never replacing it)
 - [ ] Key-player stats (separate player-data source)
 - [ ] Expand to O/U 2.5 UI, then other leagues

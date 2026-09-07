@@ -10,6 +10,7 @@ Benchmark: the bookmaker's closing implied probabilities (Pinnacle and
 market_max). We report whether our model beats/matches the closing line.
 """
 
+import argparse
 import json
 import os
 import sys
@@ -22,7 +23,10 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from ml.data_loader import load_matches, load_closing_odds, implied_prob_from_decimal
 from ml.poisson_model import PoissonModel
 
-SEASONS = ["2021-22", "2022-23", "2023-24", "2024-25"]
+DEFAULT_SEASONS = [
+    "2012-13", "2013-14", "2014-15", "2015-16", "2016-17", "2017-18", "2018-19",
+    "2019-20", "2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26",
+]
 BENCH_BOOKMAKERS = ["pinnacle", "market_max"]
 
 
@@ -54,7 +58,8 @@ def normalize(probs: dict) -> dict:
     }
 
 
-def run_fold(train_seasons: list[str], test_season: str, all_matches: pd.DataFrame, decay_days: float = 400.0) -> dict:
+def run_fold(train_seasons: list[str], test_season: str, all_matches: pd.DataFrame,
+             decay_days: float = 400.0, reg: float = 0.5, dc: bool = False) -> dict:
     train = all_matches[all_matches["season"].isin(train_seasons)]
     test = all_matches[all_matches["season"] == test_season]
 
@@ -63,7 +68,7 @@ def run_fold(train_seasons: list[str], test_season: str, all_matches: pd.DataFra
     age_days = (test_start - train["date"]).dt.days.clip(lower=0)
     weights = np.exp(-age_days / decay_days)
 
-    model = PoissonModel(reg=0.5)
+    model = PoissonModel(reg=reg, dc=dc)
     model.fit(train, weights=weights)
 
     results = []
@@ -149,18 +154,29 @@ def calibration(df: pd.DataFrame, prob_col: str, true_col: str = "true_result") 
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Walk-forward backtest for the Poisson/Dixon-Coles model")
+    parser.add_argument("--reg", type=float, default=0.5)
+    parser.add_argument("--decay", type=float, default=400.0)
+    parser.add_argument("--dc", action="store_true", help="use Dixon-Coles low-score correction")
+    parser.add_argument("--seasons", nargs="*", default=DEFAULT_SEASONS)
+    parser.add_argument("--out", default="ml/results/backtest_results.json")
+    args = parser.parse_args()
+
+    SEASONS = args.seasons
     all_matches = load_matches(SEASONS)
     all_odds = load_closing_odds(BENCH_BOOKMAKERS)
 
     # Expanding window: fold for each season after the first 2
     fold_results = []
     all_preds = []
+    tag = "dc" if args.dc else "poisson"
 
     for i in range(2, len(SEASONS)):
         train_seasons = SEASONS[:i]
         test_season = SEASONS[i]
         print(f"\n=== Fold: train {train_seasons} -> test {test_season} ===")
-        preds = run_fold(train_seasons, test_season, all_matches)
+        preds = run_fold(train_seasons, test_season, all_matches,
+                         decay_days=args.decay, reg=args.reg, dc=args.dc)
         all_preds.append(preds)
 
         m = metrics(preds, "home_win", "draw", "away_win")
@@ -186,6 +202,9 @@ def main():
     print(f"  Model:   log-loss {agg['log_loss']:.4f} | Brier {agg['brier']:.4f} | acc {agg['accuracy']*100:.1f}% (n={agg['n']})")
 
     save = {
+        "model": tag,
+        "reg": args.reg,
+        "decay_days": args.decay,
         "seasons": SEASONS,
         "folds": fold_results,
         "overall_model": agg,
@@ -197,10 +216,11 @@ def main():
         bm_m = metrics(merged, "imp_home", "imp_draw", "imp_away")
         save["benchmarks"][bm] = bm_m
 
-    os.makedirs("ml/results", exist_ok=True)
-    with open("ml/results/backtest_results.json", "w") as f:
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+    with open(args.out, "w") as f:
         json.dump(save, f, indent=2)
-    print("\nSaved -> ml/results/backtest_results.json")
+    print(f"\nSaved -> {args.out}")
+    print(f"Overall model log-loss {agg['log_loss']:.4f} vs pinnacle {save['benchmarks'].get('pinnacle', {}).get('log_loss', 'n/a')}")
 
     # Calibration output (model)
     cal = calibration(all_df, "home_win")
