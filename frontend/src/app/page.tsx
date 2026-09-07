@@ -1,6 +1,16 @@
-import { fetchUpcomingMatches, fetchRecentMatches, fetchValueBetsToday } from "@/lib/api";
+import {
+  fetchUpcomingMatches,
+  fetchRecentMatches,
+  fetchValueBetsToday,
+  fetchPredictions,
+} from "@/lib/api";
 import MatchCard from "@/components/MatchCard";
-import type { Match, ValueBet } from "@/lib/types";
+import type { Match, ValueBet, ScheduledFixture } from "@/lib/types";
+import {
+  confidenceTone,
+  fmtConfidence,
+  predictedOutcome,
+} from "@/lib/predictions";
 
 export const metadata = { title: "Foot Analytics — Matches" };
 
@@ -8,17 +18,29 @@ export default async function HomePage() {
   let upcoming: Match[] = [];
   let recent: Match[] = [];
   let valueBets: ValueBet[] = [];
+  let predictions: ScheduledFixture[] = [];
   let error: string | null = null;
 
   try {
-    [upcoming, recent, valueBets] = await Promise.all([
+    [upcoming, recent, valueBets, predictions] = await Promise.all([
       fetchUpcomingMatches(20),
       fetchRecentMatches(10),
       fetchValueBetsToday(0.05, 20),
+      fetchPredictions(20),
     ]);
   } catch (e) {
     error = e instanceof Error ? e.message : "Failed to load matches";
   }
+
+  const predById = new Map(predictions.map((p) => [p.id, p.prediction ?? null]));
+  const confident = predictions
+    .filter((p) => p.prediction != null)
+    .sort(
+      (a, b) =>
+        (b.prediction!.confidence_score ?? 0) -
+        (a.prediction!.confidence_score ?? 0)
+    )
+    .slice(0, 5);
 
   return (
     <div>
@@ -67,6 +89,45 @@ export default async function HomePage() {
         </section>
       )}
 
+      {confident.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-lg font-semibold text-[var(--color-brand)]">
+            Most confident predictions
+          </h2>
+          <div className="card divide-y divide-[var(--color-border)]/40">
+            {confident.map((m) => {
+              const pred = m.prediction!;
+              const { winner, prob } = predictedOutcome(pred);
+              const conf = pred.confidence_score ?? null;
+              return (
+                <a
+                  key={m.id}
+                  href={`/matches/${m.id}`}
+                  className="flex items-center justify-between px-4 py-3 text-sm transition-colors hover:bg-[var(--color-surface-light)]"
+                >
+                  <div>
+                    <div className="font-medium">
+                      {m.home_team?.name ?? "?"} vs {m.away_team?.name ?? "?"}
+                    </div>
+                    <div className="text-xs text-[var(--color-text-dim)]">
+                      {winner} win · {(prob * 100).toFixed(0)}% ·{" "}
+                      {m.home_team?.name} {((pred.home_win_prob ?? 0) * 100).toFixed(0)}% /{" "}
+                      Draw {((pred.draw_prob ?? 0) * 100).toFixed(0)}% /{" "}
+                      {m.away_team?.name} {((pred.away_win_prob ?? 0) * 100).toFixed(0)}%
+                    </div>
+                  </div>
+                  <span
+                    className={`rounded px-2 py-0.5 font-medium ${confidenceTone(conf)}`}
+                  >
+                    {fmtConfidence(conf)} confidence
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <section className="mb-8">
         <h2 className="mb-3 text-lg font-semibold text-[var(--color-brand)]">
           Upcoming fixtures
@@ -78,7 +139,11 @@ export default async function HomePage() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {upcoming.map((m) => (
-              <MatchCard key={m.id} match={m} />
+              <MatchCard
+                key={m.id}
+                match={m}
+                prediction={predById.get(m.id)}
+              />
             ))}
           </div>
         )}

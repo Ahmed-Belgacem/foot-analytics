@@ -36,6 +36,10 @@ export interface MatchDetail extends Match {
   predictions: Prediction[];
 }
 
+export interface ScheduledFixture extends Match {
+  prediction?: Prediction | null;
+}
+
 export interface Prediction {
   id: number;
   home_win_prob: number;

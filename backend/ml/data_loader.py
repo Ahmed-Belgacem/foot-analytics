@@ -4,6 +4,7 @@ Only uses goals + dates (no xG — goals-based model per current scope).
 
 import os
 import sys
+import time
 
 import pandas as pd
 
@@ -43,6 +44,23 @@ def load_matches(seasons: list[str] | None = None) -> pd.DataFrame:
         axis=1,
     )
     df = df.sort_values("date").reset_index(drop=True)
+    return df
+
+
+# Short-TTL in-memory cache for request paths (analysis/on-demand predictions).
+# Writers (ETL / precompute) keep calling the uncached load_matches() directly.
+_DF_CACHE: dict[tuple | None, tuple[float, pd.DataFrame]] = {}
+
+
+def load_matches_cached(seasons: list[str] | None = None, ttl: float = 600.0) -> pd.DataFrame:
+    """load_matches() with a short in-memory TTL cache for request handlers."""
+    key = tuple(seasons) if seasons else None
+    now = time.monotonic()
+    hit = _DF_CACHE.get(key)
+    if hit is not None and now - hit[0] < ttl:
+        return hit[1]
+    df = load_matches(seasons)
+    _DF_CACHE[key] = (now, df)
     return df
 
 

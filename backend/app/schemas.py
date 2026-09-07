@@ -72,6 +72,10 @@ class MatchList(BaseModel):
     total: int
 
 
+class MatchPrediction(MatchOut):
+    prediction: Optional[PredictionOut] = None
+
+
 class StandingsRow(BaseModel):
     position: int
     team_id: int

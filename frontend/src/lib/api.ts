@@ -6,6 +6,7 @@ import type {
   ValueBet,
   StandingsData,
   TeamProfile,
+  ScheduledFixture,
 } from "./types";
 
 const API_BASE =
@@ -27,6 +28,10 @@ export async function fetchUpcomingMatches(limit = 20): Promise<Match[]> {
     `/matches?upcoming=true&limit=${limit}`
   );
   return data.matches;
+}
+
+export async function fetchPredictions(limit = 20): Promise<ScheduledFixture[]> {
+  return get<ScheduledFixture[]>(`/predictions?limit=${limit}`);
 }
 
 export async function fetchRecentMatches(limit = 10): Promise<Match[]> {

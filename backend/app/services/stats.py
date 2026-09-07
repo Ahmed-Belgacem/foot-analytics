@@ -9,7 +9,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from ml.data_loader import load_matches
+from ml.data_loader import load_matches_cached
 
 
 def _team_form(team: str, up_to: pd.Timestamp, df: pd.DataFrame, n: int) -> dict:
@@ -125,7 +125,7 @@ def compute_match_analysis(match_id: int, db, prediction: dict | None = None) ->
     home_team = match.home_team.name if match.home_team else None
     away_team = match.away_team.name if match.away_team else None
 
-    df = load_matches()
+    df = load_matches_cached()
     up_to = pd.Timestamp(match.date)
 
     payload = {

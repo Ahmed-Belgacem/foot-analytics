@@ -1,8 +1,14 @@
 import Link from "next/link";
-import type { Match } from "@/lib/types";
+import type { Match, Prediction } from "@/lib/types";
+import {
+  confidenceTone,
+  fmtConfidence,
+  predictedOutcome,
+} from "@/lib/predictions";
 
 interface Props {
   match: Match;
+  prediction?: Prediction | null;
 }
 
 function fmtDate(d: string): string {
@@ -12,7 +18,7 @@ function fmtDate(d: string): string {
   );
 }
 
-export default function MatchCard({ match }: Props) {
+export default function MatchCard({ match, prediction }: Props) {
   const scheduled = match.status === "scheduled";
   return (
     <Link
@@ -21,15 +27,32 @@ export default function MatchCard({ match }: Props) {
     >
       <div className="mb-2 flex items-center justify-between text-xs text-[var(--color-text-dim)]">
         <span>{fmtDate(match.date)}</span>
-        <span className="rounded bg-[var(--color-surface-light)] px-2 py-0.5">
-          {scheduled ? "Upcoming" : `${match.home_goals ?? "-"} - ${match.away_goals ?? "-"}`}
-        </span>
+        {scheduled && prediction ? (
+          <ConfidenceChip prediction={prediction} />
+        ) : (
+          <span className="rounded bg-[var(--color-surface-light)] px-2 py-0.5">
+            {scheduled ? "Upcoming" : `${match.home_goals ?? "-"} - ${match.away_goals ?? "-"}`}
+          </span>
+        )}
       </div>
       <div className="flex flex-col gap-2">
         <TeamRow name={match.home_team?.name ?? "?"} strong={!scheduled && (match.home_goals ?? 0) > (match.away_goals ?? 0)} />
         <TeamRow name={match.away_team?.name ?? "?"} strong={!scheduled && (match.away_goals ?? 0) > (match.home_goals ?? 0)} />
       </div>
     </Link>
+  );
+}
+
+function ConfidenceChip({ prediction }: { prediction: Prediction }) {
+  const { winner, prob } = predictedOutcome(prediction);
+  const conf = prediction.confidence_score ?? null;
+  return (
+    <span
+      className={`rounded px-2 py-0.5 font-medium ${confidenceTone(conf)}`}
+      title={`Predicted outcome: ${winner} (${(prob * 100).toFixed(0)}%)`}
+    >
+      {winner} · {fmtConfidence(conf)}
+    </span>
   );
 }
 
