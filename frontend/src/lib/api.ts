@@ -1,4 +1,4 @@
-import type { Match, MatchDetail, MatchAnalysis } from "./types";
+import type { Match, MatchDetail, MatchAnalysis, MatchValue, ValueBet } from "./types";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -21,10 +21,29 @@ export async function fetchUpcomingMatches(limit = 20): Promise<Match[]> {
   return data.matches;
 }
 
+export async function fetchRecentMatches(limit = 10): Promise<Match[]> {
+  const data = await get<{ matches: Match[] }>(
+    `/matches?upcoming=false&limit=${limit}`
+  );
+  return data.matches;
+}
+
 export async function fetchMatch(id: string | number): Promise<MatchDetail> {
   return get<MatchDetail>(`/matches/${id}`);
 }
 
 export async function fetchMatchAnalysis(id: string | number): Promise<MatchAnalysis> {
   return get<MatchAnalysis>(`/matches/${id}/analysis`);
+}
+
+export async function fetchMatchValue(id: string | number): Promise<MatchValue> {
+  return get<MatchValue>(`/matches/${id}/value`);
+}
+
+export async function fetchValueBetsToday(
+  minEv = 0.05,
+  limit = 20
+): Promise<ValueBet[]> {
+  const data = await get<ValueBet[]>(`/values/today?min_ev=${minEv}&limit=${limit}`);
+  return data;
 }

@@ -1,20 +1,21 @@
-import { fetchUpcomingMatches, fetchMatch as fetchRecentMatches } from "@/lib/api";
+import { fetchUpcomingMatches, fetchRecentMatches, fetchValueBetsToday } from "@/lib/api";
 import MatchCard from "@/components/MatchCard";
-import type { Match } from "@/lib/types";
+import type { Match, ValueBet } from "@/lib/types";
 
 export const metadata = { title: "Foot Analytics — Matches" };
 
 export default async function HomePage() {
   let upcoming: Match[] = [];
   let recent: Match[] = [];
+  let valueBets: ValueBet[] = [];
   let error: string | null = null;
 
   try {
-    upcoming = await fetchUpcomingMatches(20);
-    const r = await fetch("/api/matches?upcoming=false&limit=10", {
-      cache: "no-store",
-    });
-    recent = r.ok ? (await r.json()).matches : [];
+    [upcoming, recent, valueBets] = await Promise.all([
+      fetchUpcomingMatches(20),
+      fetchRecentMatches(10),
+      fetchValueBetsToday(0.05, 20),
+    ]);
   } catch (e) {
     error = e instanceof Error ? e.message : "Failed to load matches";
   }
@@ -32,6 +33,38 @@ export default async function HomePage() {
         <div className="mb-6 rounded border border-rose-500/50 bg-rose-500/10 p-4 text-sm">
           Could not reach the backend: {error}. Is it running on port 8000?
         </div>
+      )}
+
+      {valueBets.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-lg font-semibold text-emerald-400">
+            Value bets today
+          </h2>
+          <div className="card divide-y divide-[var(--color-border)]/40">
+            {valueBets.map((b) => (
+              <a
+                key={`${b.match_id}-${b.outcome}`}
+                href={`/matches/${b.match_id}`}
+                className="flex items-center justify-between px-4 py-3 text-sm transition-colors hover:bg-[var(--color-surface-light)]"
+              >
+                <div>
+                  <div className="font-medium">
+                    {b.home_team} vs {b.away_team}
+                  </div>
+                  <div className="text-xs text-[var(--color-text-dim)]">
+                    {b.outcome} · {b.bookmaker} @ {b.decimal_odds?.toFixed(2)}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="font-semibold text-emerald-400">
+                    +{b.ev_percent?.toFixed(1)}% EV
+                  </div>
+                  <div className="text-xs text-[var(--color-text-dim)]">{b.date}</div>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
       )}
 
       <section className="mb-8">

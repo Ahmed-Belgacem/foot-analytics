@@ -108,3 +108,51 @@ export interface MatchAnalysis {
     confidence?: number;
   };
 }
+
+export interface ValuePick {
+  outcome: string;
+  team?: string | null;
+  available: boolean;
+  model_prob?: number | null;
+  bookmaker?: string | null;
+  decimal_odds?: number | null;
+  implied_prob?: number | null;
+  fair_odds?: number | null;
+  edge?: number | null;
+  ev_percent?: number | null;
+  kelly_fraction?: number | null;
+  value: boolean;
+}
+
+export interface OverUnderValue {
+  line?: number;
+  prob?: number | null;
+  bookmaker?: string | null;
+  decimal_odds?: number | null;
+  ev_percent?: number | null;
+  kelly_fraction?: number | null;
+  value: boolean;
+}
+
+export interface MatchValue {
+  match_id: number;
+  home_team?: string | null;
+  away_team?: string | null;
+  date?: string | null;
+  picks?: ValuePick[];
+  best_pick?: ValuePick | null;
+  over_under?: { over?: OverUnderValue; under?: OverUnderValue } | null;
+  error?: string | null;
+}
+
+export interface ValueBet {
+  match_id: number;
+  home_team: string;
+  away_team: string;
+  date: string;
+  outcome: string;
+  team?: string;
+  bookmaker: string;
+  decimal_odds: number;
+  ev_percent: number;
+}

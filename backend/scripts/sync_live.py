@@ -132,11 +132,10 @@ def sync(api_key: str | None = None) -> dict:
         for f in fixtures:
             match = _upsert_match(session, f)
             new_m += 1
-            home_name = resolve_db_name(f["home_team"])
-            away_name = resolve_db_name(f["away_team"])
             for bm in f.get("bookmakers", []):
                 before = len(match.odds)
-                _sync_odds(session, match, bm, home_name, away_name)
+                # outcome names in h2h markets use the API team names
+                _sync_odds(session, match, bm, f["home_team"], f["away_team"])
                 if len(match.odds) > before:
                     updated_odds += 1
         session.commit()

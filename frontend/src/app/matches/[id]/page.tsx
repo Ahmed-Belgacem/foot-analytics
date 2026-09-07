@@ -1,7 +1,8 @@
-import { fetchMatch, fetchMatchAnalysis } from "@/lib/api";
+import { fetchMatch, fetchMatchAnalysis, fetchMatchValue } from "@/lib/api";
 import ConfidenceGauge from "@/components/ConfidenceGauge";
 import OddsComparison from "@/components/OddsComparison";
 import TeamStatsPanel from "@/components/TeamStatsPanel";
+import ValueCard from "@/components/ValueCard";
 
 export async function generateMetadata({
   params,
@@ -42,9 +43,10 @@ export default async function MatchPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [match, analysis] = await Promise.all([
+  const [match, analysis, value] = await Promise.all([
     fetchMatch(id),
     fetchMatchAnalysis(id),
+    fetchMatchValue(id),
   ]);
 
   const pred = analysis.prediction;
@@ -120,6 +122,15 @@ export default async function MatchPage({
         <div className="card p-6 text-sm text-[var(--color-text-dim)]">
           No prediction available for this match.
         </div>
+      )}
+
+      {/* Value check (scheduled matches with live odds) */}
+      {scheduled && !value.error && (
+        <ValueCard
+          value={value}
+          homeTeam={match.home_team?.name ?? "Home"}
+          awayTeam={match.away_team?.name ?? "Away"}
+        />
       )}
 
       {/* Odds */}
