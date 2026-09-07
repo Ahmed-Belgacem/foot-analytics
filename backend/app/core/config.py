@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings
+
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
@@ -9,7 +13,7 @@ class Settings(BaseSettings):
     HISTORICAL_DATA_PATH: str = "data/"
 
     class Config:
-        env_file = ".env"
+        env_file = str(_REPO_ROOT / ".env")
 
 
 settings = Settings()

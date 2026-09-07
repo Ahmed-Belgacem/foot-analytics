@@ -124,7 +124,9 @@ export default async function MatchPage({
 
       {/* Odds */}
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Odds comparison (closing)</h2>
+        <h2 className="mb-3 text-lg font-semibold">
+          {scheduled ? "Odds comparison (live)" : "Odds comparison (closing)"}
+        </h2>
         <div className="card p-4">
           <OddsComparison odds={match.odds} />
         </div>
