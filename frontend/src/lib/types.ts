@@ -90,6 +90,24 @@ export interface TeamStats {
   goals_recent5: GoalsAvg;
 }
 
+export interface LineupPlayer {
+  name?: string | null;
+  position?: string | null;
+  position_info?: string | null;
+  shirt_number?: number | null;
+  captain?: boolean;
+  player_id?: number | null;
+}
+
+export interface MatchLineup {
+  team_id: number;
+  team_name?: string | null;
+  formation?: string | null;
+  lineup: LineupPlayer[];
+  substitutes: LineupPlayer[];
+  updated_at?: string | null;
+}
+
 export interface MatchAnalysis {
   match_id: number;
   date: string;
@@ -100,6 +118,7 @@ export interface MatchAnalysis {
   away_goals?: number | null;
   home_stats?: TeamStats;
   away_stats?: TeamStats;
+  lineups?: { home: MatchLineup | null; away: MatchLineup | null } | null;
   prediction?: {
     home_win: number;
     draw: number;

@@ -7,25 +7,36 @@ from app.schemas import StandingsRow
 
 
 def detect_current_season(db: Session) -> str | None:
-    """Latest season with finished matches (auto-advances once a new season
-    kicks off and results land)."""
-    row = (
-        db.query(Match.season)
-        .filter(Match.status == MatchStatus.FINISHED)
-        .order_by(Match.season.desc())
-        .first()
-    )
+    """Latest season present in the DB (the season we have data for).
+    Once a new season's fixtures land, this auto-advances to it even if no
+    results are in yet."""
+    row = db.query(Match.season).order_by(Match.season.desc()).first()
     return row[0] if row else None
 
 
 def compute_standings(db: Session, season: str) -> list[StandingsRow]:
+    # Every team that is a participant in this season gets a row (even with 0
+    # played), so a fresh season shows the full league table ready to fill in.
+    season_teams = sorted(
+        {
+            t
+            for (t,) in db.query(Match.home_team_id)
+            .filter(Match.season == season)
+            .union(db.query(Match.away_team_id).filter(Match.season == season))
+        }
+    )
+    db_teams = {t.id: t for t in db.query(Team).all()}
+
+    team_stats = {
+        tid: dict(played=0, won=0, drawn=0, lost=0, goals_for=0, goals_against=0, points=0)
+        for tid in season_teams
+    }
+
     finished = (
         db.query(Match)
         .filter(Match.season == season, Match.status == MatchStatus.FINISHED)
         .all()
     )
-
-    team_stats = {}
     for m in finished:
         if m.home_goals is None or m.away_goals is None:
             continue
@@ -46,8 +57,6 @@ def compute_standings(db: Session, season: str) -> list[StandingsRow]:
                 s["lost"] += 1
             else:
                 s["drawn"] += 1; s["points"] += 1
-
-    db_teams = {t.id: t for t in db.query(Team).all()}
 
     rows = []
     for tid, s in team_stats.items():

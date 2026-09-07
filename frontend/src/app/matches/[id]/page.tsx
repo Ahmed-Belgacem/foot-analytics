@@ -1,8 +1,8 @@
-import { fetchMatch, fetchMatchAnalysis, fetchMatchValue } from "@/lib/api";
+import { fetchMatch, fetchMatchAnalysis } from "@/lib/api";
 import ConfidenceGauge from "@/components/ConfidenceGauge";
+import LineupPanel from "@/components/LineupPanel";
 import OddsComparison from "@/components/OddsComparison";
 import TeamStatsPanel from "@/components/TeamStatsPanel";
-import ValueCard from "@/components/ValueCard";
 
 export async function generateMetadata({
   params,
@@ -43,10 +43,9 @@ export default async function MatchPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [match, analysis, value] = await Promise.all([
+  const [match, analysis] = await Promise.all([
     fetchMatch(id),
     fetchMatchAnalysis(id),
-    fetchMatchValue(id),
   ]);
 
   const pred = analysis.prediction;
@@ -132,14 +131,22 @@ export default async function MatchPage({
         </div>
       )}
 
-      {/* Value check (scheduled matches with live odds) */}
-      {scheduled && !value.error && (
-        <ValueCard
-          value={value}
-          homeTeam={match.home_team?.name ?? "Home"}
-          awayTeam={match.away_team?.name ?? "Away"}
-        />
-      )}
+      {/* Team news — confirmed lineups (~1h before kickoff) */}
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">Team news & lineups</h2>
+        {analysis.lineups?.home || analysis.lineups?.away ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {analysis.lineups.home && <LineupPanel side={analysis.lineups.home} />}
+            {analysis.lineups.away && <LineupPanel side={analysis.lineups.away} />}
+          </div>
+        ) : (
+          <div className="card p-6 text-sm text-[var(--color-text-dim)]">
+            {scheduled
+              ? "Confirmed lineups appear here around one hour before kickoff, once announced."
+              : "No lineup data recorded for this match."}
+          </div>
+        )}
+      </section>
 
       {/* Odds */}
       <section>

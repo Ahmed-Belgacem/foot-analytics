@@ -106,5 +106,30 @@ def analyze_match(match_id: int, db) -> dict:
 
     from app.services.stats import compute_match_analysis
     result = compute_match_analysis(match_id, db, prediction=probs)
+
+    from app.models.models import Lineup
+    teams = {"home": match.home_team, "away": match.away_team}
+    lineups = {}
+    for side, team in teams.items():
+        entry = (
+            db.query(Lineup)
+            .filter(Lineup.match_id == match_id, Lineup.team_id == team.id)
+            .order_by(Lineup.timestamp.desc())
+            .first()
+        )
+        if entry is None:
+            lineups[side] = None
+            continue
+        players = entry.players or {}
+        lineups[side] = {
+            "team_id": team.id,
+            "team_name": team.name,
+            "formation": entry.formation,
+            "lineup": players.get("lineup") if isinstance(players, dict) else players,
+            "substitutes": players.get("substitutes") if isinstance(players, dict) else [],
+            "updated_at": entry.timestamp.isoformat() if entry.timestamp else None,
+        }
+    result["lineups"] = lineups
+
     _ANALYSIS_CACHE[match_id] = (now, result)
     return result
