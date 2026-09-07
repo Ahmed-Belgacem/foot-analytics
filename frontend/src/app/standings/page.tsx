@@ -2,52 +2,34 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { fetchStandings } from "@/lib/api";
-import { allSeasons, DEFAULT_SEASON } from "@/lib/seasons";
+import { fetchCurrentStandings } from "@/lib/api";
 import type { StandingsData } from "@/lib/types";
 
-const SEASONS = allSeasons();
-
 export default function StandingsPage() {
-  const [season, setSeason] = useState(DEFAULT_SEASON);
   const [data, setData] = useState<StandingsData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
     setError(null);
-    fetchStandings(season)
+    fetchCurrentStandings()
       .then((d) => alive && setData(d))
       .catch((e) => alive && setError(e instanceof Error ? e.message : "Failed to load standings"));
     return () => {
       alive = false;
     };
-  }, [season]);
+  }, []);
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
+      {data && (
+        <div className="mb-6">
           <h1 className="text-2xl font-bold">Premier League standings</h1>
           <p className="text-sm text-[var(--color-text-dim)]">
-            Table computed from the official match results in our database.
+            {data.season} season · table computed from the finished results in our database.
           </p>
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <span className="text-[var(--color-text-dim)]">Season</span>
-          <select
-            value={season}
-            onChange={(e) => setSeason(e.target.value)}
-            className="rounded border border-[var(--color-border)] bg-[var(--color-surface-light)] px-3 py-1.5 text-sm font-medium"
-          >
-            {SEASONS.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      )}
 
       {error && (
         <div className="mb-6 rounded border border-rose-500/50 bg-rose-500/10 p-4 text-sm">
@@ -55,7 +37,7 @@ export default function StandingsPage() {
         </div>
       )}
 
-      {data && (
+      {data && data.rows.length > 0 && (
         <div className="card overflow-hidden">
           <table className="w-full border-collapse text-sm">
             <thead>
@@ -111,6 +93,12 @@ export default function StandingsPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {data && data.rows.length === 0 && (
+        <div className="card p-6 text-sm text-[var(--color-text-dim)]">
+          No matches played this season yet. Check back after the first round.
         </div>
       )}
 

@@ -5,16 +5,20 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.models.models import Match, MatchStatus, Team
-from app.services.standings_service import compute_standings
+from app.services.standings_service import compute_standings, detect_current_season
 
 router = APIRouter(prefix="/teams", tags=["teams"])
 
 
 @router.get("/{team_id}")
-def get_team(team_id: int, season: str = "2025-26", db: Session = Depends(get_db)):
+def get_team(team_id: int, season: str | None = None, db: Session = Depends(get_db)):
     team = db.get(Team, team_id)
     if not team:
         raise HTTPException(status_code=404, detail="Team not found")
+    if season is None:
+        season = detect_current_season(db)
+    if season is None:
+        raise HTTPException(status_code=404, detail="No finished matches in the database")
 
     finished = (
         db.query(Match)

@@ -73,9 +73,12 @@ Open **http://localhost:3000**.
 | Page | URL | Content |
 |------|-----|---------|
 | Dashboard | `/` | Upcoming fixtures, recent results, today's value bets |
-| Match | `/matches/{id}` | Prediction bar + confidence, live/closing odds table, O/U 2.5, team stats, value check |
-| Team | `/teams/{id}` | Season record, position, form badges, home/away splits, recent results, upcoming fixtures |
-| Standings | `/standings` | Full league table, season picker |
+| Match | `/matches/{id}` | Prediction bar + confidence, live/closing odds with best-price + margin, O/U 2.5, team stats, value check |
+| Team | `/teams/{id}` | Current-season record, position, form, home/away splits, recent results, upcoming fixtures |
+| Standings | `/standings` | Current-season league table |
+
+All stats are current-season only (latest season with finished results);
+the season auto-advances once the new one kicks off.
 
 ## API reference (localhost:8000)
 
@@ -86,8 +89,8 @@ Open **http://localhost:3000**.
 | `GET /matches/{id}/analysis` | Live prediction + team stats |
 | `GET /matches/{id}/value` | Value picks (1X2 + O/U 2.5) for a scheduled match |
 | `GET /values/today` | Today's positive-EV bets ranked by EV |
-| `GET /standings?season=2025-26` | League table |
-| `GET /teams/{id}?season=2025-26` | Team profile |
+| `GET /standings/current` | Current-season league table (auto-detected) |
+| `GET /teams/{id}` | Team profile (current season) |
 
 ## Project layout
 

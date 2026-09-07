@@ -6,6 +6,18 @@ from app.models.models import Match, MatchStatus, Team
 from app.schemas import StandingsRow
 
 
+def detect_current_season(db: Session) -> str | None:
+    """Latest season with finished matches (auto-advances once a new season
+    kicks off and results land)."""
+    row = (
+        db.query(Match.season)
+        .filter(Match.status == MatchStatus.FINISHED)
+        .order_by(Match.season.desc())
+        .first()
+    )
+    return row[0] if row else None
+
+
 def compute_standings(db: Session, season: str) -> list[StandingsRow]:
     finished = (
         db.query(Match)

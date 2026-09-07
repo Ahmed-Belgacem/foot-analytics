@@ -56,13 +56,10 @@ export async function fetchValueBetsToday(
   return data;
 }
 
-export async function fetchStandings(season: string): Promise<StandingsData> {
-  return get<StandingsData>(`/standings?season=${encodeURIComponent(season)}`);
+export async function fetchCurrentStandings(): Promise<StandingsData> {
+  return get<StandingsData>(`/standings/current`);
 }
 
-export async function fetchTeam(
-  id: string | number,
-  season: string
-): Promise<TeamProfile> {
-  return get<TeamProfile>(`/teams/${id}?season=${encodeURIComponent(season)}`);
+export async function fetchTeam(id: string | number): Promise<TeamProfile> {
+  return get<TeamProfile>(`/teams/${id}`);
 }
