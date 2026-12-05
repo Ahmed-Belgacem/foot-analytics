@@ -40,11 +40,11 @@ export default function TeamStatsPanel({ teamName, stats }: Props) {
         </div>
         <div className="grid grid-cols-3 gap-2 text-center text-sm">
           <div>
-            <div className="font-semibold text-emerald-400">{stats.goals_overall.for_per_game}</div>
+            <div className="font-semibold text-emerald-700">{stats.goals_overall.for_per_game}</div>
             <div className="text-[10px] text-[var(--color-text-dim)]">For · season</div>
           </div>
           <div>
-            <div className="font-semibold text-rose-400">{stats.goals_overall.against_per_game}</div>
+            <div className="font-semibold text-rose-600">{stats.goals_overall.against_per_game}</div>
             <div className="text-[10px] text-[var(--color-text-dim)]">Against · season</div>
           </div>
           <div>
@@ -58,8 +58,8 @@ export default function TeamStatsPanel({ teamName, stats }: Props) {
             <span>Avg conceded</span>
           </div>
           <div className="flex justify-between text-[10px] text-[var(--color-text-dim)]">
-            <span className="text-emerald-400">{stats.goals_overall.for_per_game}</span>
-            <span className="text-rose-400">{stats.goals_overall.against_per_game}</span>
+            <span className="text-emerald-700">{stats.goals_overall.for_per_game}</span>
+            <span className="text-rose-600">{stats.goals_overall.against_per_game}</span>
           </div>
         </div>
       </div>

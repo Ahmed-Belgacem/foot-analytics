@@ -4,9 +4,9 @@ interface Props {
 }
 
 function toneColor(c: number): string {
-  if (c >= 70) return "#22c55e"; // high confidence - green
-  if (c >= 45) return "#eab308"; // medium - yellow
-  return "#f43f5e"; // low - red
+  if (c >= 70) return "#0b7a3d"; // high confidence - green
+  if (c >= 45) return "#b45309"; // medium - amber
+  return "#be123c"; // low - red
 }
 
 export default function ConfidenceGauge({ confidence, size = 88 }: Props) {
@@ -24,7 +24,7 @@ export default function ConfidenceGauge({ confidence, size = 88 }: Props) {
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#24314a"
+          stroke="#e3e7df"
           strokeWidth={stroke}
         />
         <circle

@@ -233,8 +233,8 @@ export default function GoalsPage() {
                         <span
                           className={
                             r.pick === "over"
-                              ? "font-medium text-amber-300"
-                              : "font-medium text-sky-400"
+                              ? "font-medium text-amber-700"
+                              : "font-medium text-sky-700"
                           }
                         >
                           {r.pick === "over" ? "Over" : "Under"}
@@ -245,11 +245,11 @@ export default function GoalsPage() {
                       </td>
                       <td className="py-2 text-center whitespace-nowrap">
                         {r.correct ? (
-                          <span className="text-emerald-400">
+                          <span className="text-emerald-700">
                             ✓ {r.actual === "over" ? "Over" : "Under"}
                           </span>
                         ) : (
-                          <span className="text-rose-400">
+                          <span className="text-rose-600">
                             ✗ {r.actual === "over" ? "Over" : "Under"}
                           </span>
                         )}
@@ -260,10 +260,10 @@ export default function GoalsPage() {
                       <td
                         className={`py-2 pr-4 text-right font-mono text-xs whitespace-nowrap ${
                           Math.abs(r.total_error) <= 0.5
-                            ? "text-emerald-400"
+                            ? "text-emerald-700"
                             : Math.abs(r.total_error) <= 1
-                              ? "text-amber-300"
-                              : "text-rose-400"
+                              ? "text-amber-700"
+                              : "text-rose-600"
                         }`}
                       >
                         {signed(r.total_error)}

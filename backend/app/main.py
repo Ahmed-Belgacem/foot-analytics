@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import matches, odds, standings, predictions, values, teams
+from app.routers import matches, odds, standings, predictions, values, teams, fixtures
 
 app = FastAPI(
     title="Foot Analytics API",
@@ -23,6 +23,7 @@ app.add_middleware(
 )
 
 app.include_router(matches.router)
+app.include_router(fixtures.router)
 app.include_router(odds.router)
 app.include_router(standings.router)
 app.include_router(predictions.router)

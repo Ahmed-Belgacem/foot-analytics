@@ -76,7 +76,7 @@ function RecordGrid({
 function Stat({ label, value, green, red }: { label: string; value: number; green?: boolean; red?: boolean }) {
   return (
     <div>
-      <div className={`text-lg font-semibold ${green ? "text-emerald-400" : red ? "text-rose-400" : ""}`}>
+      <div className={`text-lg font-semibold ${green ? "text-emerald-700" : red ? "text-rose-600" : ""}`}>
         {value}
       </div>
       <div className="text-xs text-[var(--color-text-dim)]">{label}</div>

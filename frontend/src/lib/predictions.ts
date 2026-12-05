@@ -17,8 +17,8 @@ export function confidenceTone(c: number | null | undefined): string {
   if (c === null || c === undefined) {
     return "bg-[var(--color-surface-light)] text-[var(--color-text-dim)]";
   }
-  if (c >= 20) return "bg-emerald-500/20 text-emerald-400";
-  if (c >= 10) return "bg-blue-500/20 text-blue-400";
+  if (c >= 20) return "bg-emerald-500/20 text-emerald-700";
+  if (c >= 10) return "bg-blue-500/20 text-blue-700";
   return "bg-[var(--color-surface-light)] text-[var(--color-text-dim)]";
 }
 

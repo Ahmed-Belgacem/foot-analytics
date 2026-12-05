@@ -9,10 +9,12 @@ import type {
   ScheduledFixture,
   ModelPerformance,
   GoalsPerformance,
+  FixturesResponse,
+  SeasonsResponse,
 } from "./types";
 
 const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 async function get<T>(path: string): Promise<T> {
   // The Next.js rewrite proxies /api/* -> backend when running same-origin.
@@ -76,4 +78,19 @@ export async function fetchModelPerformance(limit = 500): Promise<ModelPerforman
 
 export async function fetchGoalsPerformance(limit = 500): Promise<GoalsPerformance> {
   return get<GoalsPerformance>(`/predictions/goals-performance?limit=${limit}`);
+}
+
+export async function fetchFixtures(
+  season?: string,
+  status: "all" | "upcoming" | "results" = "all",
+  limit?: number
+): Promise<FixturesResponse> {
+  const params = new URLSearchParams({ status });
+  if (season) params.set("season", season);
+  if (limit) params.set("limit", String(limit));
+  return get<FixturesResponse>(`/fixtures?${params.toString()}`);
+}
+
+export async function fetchSeasons(): Promise<SeasonsResponse> {
+  return get<SeasonsResponse>("/fixtures/seasons");
 }

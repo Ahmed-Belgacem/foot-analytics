@@ -27,10 +27,10 @@ function outcome(home: number, away: number): "H" | "D" | "A" {
 
 function pickColor(pick: string) {
   return pick === "H"
-    ? "text-emerald-400"
+    ? "text-emerald-700"
     : pick === "D"
-      ? "text-amber-300"
-      : "text-sky-400";
+      ? "text-amber-700"
+      : "text-sky-700";
 }
 
 function brierOf(r: ModelPerformanceRow) {
@@ -242,9 +242,9 @@ export default function PerformancePage() {
                         </td>
                         <td className="py-2 pr-4 text-right whitespace-nowrap">
                           {r.correct ? (
-                            <span className="text-emerald-400">✓ {PICK_LABEL[actual]}</span>
+                            <span className="text-emerald-700">✓ {PICK_LABEL[actual]}</span>
                           ) : (
-                            <span className="text-rose-400">✗ {PICK_LABEL[actual]}</span>
+                            <span className="text-rose-600">✗ {PICK_LABEL[actual]}</span>
                           )}
                         </td>
                       </tr>

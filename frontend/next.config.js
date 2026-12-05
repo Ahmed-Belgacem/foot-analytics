@@ -2,6 +2,10 @@
 const nextConfig = {
   output: "standalone",
   agentRules: false,
+  allowedDevOrigins: ["127.0.0.1"],
+  turbopack: {
+    root: process.cwd(),
+  },
   async rewrites() {
     return [
       {

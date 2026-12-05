@@ -363,3 +363,66 @@ export interface GoalsPerformance {
   xg: XgPerformance;
   rows: GoalsPerformanceRow[];
 }
+
+/* ------------------------------------------------------------------ */
+/* Fixtures hub (day-grouped fixtures + results)                       */
+/* ------------------------------------------------------------------ */
+
+export interface FixtureTeam {
+  id: number;
+  name: string;
+  short_name?: string | null;
+}
+
+export interface FixturePrediction {
+  home_win: number;
+  draw: number;
+  away_win: number;
+  over_2_5?: number | null;
+  under_2_5?: number | null;
+  expected_home_goals?: number | null;
+  expected_away_goals?: number | null;
+  confidence?: number | null;
+  model_version?: string | null;
+  generated_at?: string | null;
+}
+
+export interface FixtureOdds {
+  home_win?: number | null;
+  draw?: number | null;
+  away_win?: number | null;
+  over_2_5?: number | null;
+  under_2_5?: number | null;
+}
+
+export interface Fixture {
+  id: number;
+  season: string;
+  matchday?: number | null;
+  date: string;
+  time?: string | null;
+  status: string;
+  home_goals?: number | null;
+  away_goals?: number | null;
+  home_team?: FixtureTeam | null;
+  away_team?: FixtureTeam | null;
+  prediction?: FixturePrediction | null;
+  odds?: FixtureOdds | null;
+}
+
+export interface FixturesResponse {
+  season: string;
+  total: number;
+  matches: Fixture[];
+}
+
+export interface SeasonInfo {
+  season: string;
+  matches: number;
+  current: boolean;
+}
+
+export interface SeasonsResponse {
+  current?: string | null;
+  seasons: SeasonInfo[];
+}
