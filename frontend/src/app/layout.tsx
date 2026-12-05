@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Script from "next/script";
 import { Inter, Newsreader } from "next/font/google";
 import SiteNav from "@/components/SiteNav";
+import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
+
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("foot-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}var r=document.documentElement;r.dataset.theme=t;r.style.colorScheme=t;}catch(e){}})();`;
 
 const inter = Inter({
   subsets: ["latin"],
@@ -33,11 +37,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${inter.variable} ${newsreader.variable}`}
     >
       <body className="flex min-h-screen flex-col">
+        <Script id="theme-init" strategy="beforeInteractive">
+          {THEME_SCRIPT}
+        </Script>
         <div className="h-[3px] w-full bg-[var(--color-pl-purple)]" />
-        <header className="sticky top-0 z-40 border-b border-[var(--color-rule)] bg-white/95 backdrop-blur">
+        <header className="sticky top-0 z-40 border-b border-[var(--color-rule)] bg-[var(--color-surface)]/95 backdrop-blur">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
             <Link
               href="/"
@@ -51,7 +60,10 @@ export default function RootLayout({
                 Analytics
               </span>
             </Link>
-            <SiteNav />
+            <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+              <SiteNav />
+              <ThemeToggle />
+            </div>
           </div>
         </header>
 
@@ -59,7 +71,7 @@ export default function RootLayout({
           {children}
         </main>
 
-        <footer className="mt-16 border-t border-[var(--color-rule)] bg-white">
+        <footer className="mt-16 border-t border-[var(--color-rule)] bg-[var(--color-surface)]">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
             <div>
               <div className="font-display text-xl font-semibold">

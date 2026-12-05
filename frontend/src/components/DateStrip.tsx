@@ -58,13 +58,17 @@ export default function DateStrip({
             aria-pressed={active}
             className={`flex min-w-[3.9rem] shrink-0 flex-col items-center rounded-md px-2 py-1.5 text-center transition-colors ${
               active
-                ? "bg-[var(--color-text)] text-white"
+                ? "bg-[var(--color-btn)] text-[var(--color-btn-text)]"
                 : "text-[var(--color-text-dim)] hover:bg-[var(--color-surface-light)] hover:text-[var(--color-text)]"
             }`}
           >
             <span
               className={`text-[9px] font-bold uppercase tracking-wider ${
-                active ? "text-white/60" : isToday ? "text-[var(--color-brand)]" : ""
+                active
+                  ? "text-[var(--color-btn-text)]/60"
+                  : isToday
+                    ? "text-[var(--color-brand)]"
+                    : ""
               }`}
             >
               {isToday ? "Today" : p.weekday}
@@ -74,7 +78,7 @@ export default function DateStrip({
             </span>
             <span
               className={`text-[9px] uppercase tracking-wide ${
-                active ? "text-white/60" : ""
+                active ? "text-[var(--color-btn-text)]/60" : ""
               }`}
             >
               {p.month} · {item.count}

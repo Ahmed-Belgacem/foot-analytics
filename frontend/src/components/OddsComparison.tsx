@@ -65,7 +65,7 @@ export default function OddsComparison({ odds }: Props) {
           if (!b) return null;
           return (
             <span key={key}>
-              {bestLabels[key]} <b className="text-emerald-700">{b.price.toFixed(2)}</b>
+              {bestLabels[key]} <b className="text-emerald-700 dark:text-emerald-400">{b.price.toFixed(2)}</b>
               <span className="text-[var(--color-text-dim)]/70"> ({b.book.replace("_", " ")})</span>
             </span>
           );
@@ -96,42 +96,42 @@ export default function OddsComparison({ odds }: Props) {
                   <td className="py-2 pr-2 capitalize">
                     {o.bookmaker.replace("_", " ")}
                     {sharp && (
-                      <span className="ml-1 rounded bg-sky-500/15 px-1 text-[10px] text-sky-700">sharp</span>
+                      <span className="ml-1 rounded bg-sky-500/15 px-1 text-[10px] text-sky-700 dark:text-sky-400">sharp</span>
                     )}
                   </td>
                   <td
                     className={`py-2 text-right ${
-                      isBest(best.home_win?.price, o.home_win) ? "font-semibold text-emerald-700" : ""
+                      isBest(best.home_win?.price, o.home_win) ? "font-semibold text-emerald-700 dark:text-emerald-400" : ""
                     }`}
                   >
                     {fmt(o.home_win)}
                   </td>
                   <td
                     className={`py-2 text-right ${
-                      isBest(best.draw?.price, o.draw) ? "font-semibold text-emerald-700" : ""
+                      isBest(best.draw?.price, o.draw) ? "font-semibold text-emerald-700 dark:text-emerald-400" : ""
                     }`}
                   >
                     {fmt(o.draw)}
                   </td>
                   <td
                     className={`py-2 text-right ${
-                      isBest(best.away_win?.price, o.away_win) ? "font-semibold text-emerald-700" : ""
+                      isBest(best.away_win?.price, o.away_win) ? "font-semibold text-emerald-700 dark:text-emerald-400" : ""
                     }`}
                   >
                     {fmt(o.away_win)}
                   </td>
                   <td className="py-2 pl-2 text-right text-xs text-[var(--color-text-dim)]">
-                    <span className={isBest(best.over_2_5?.price, o.over_2_5) ? "font-semibold text-emerald-700" : ""}>
+                    <span className={isBest(best.over_2_5?.price, o.over_2_5) ? "font-semibold text-emerald-700 dark:text-emerald-400" : ""}>
                       {fmt(o.over_2_5)}
                     </span>
                     {" / "}
-                    <span className={isBest(best.under_2_5?.price, o.under_2_5) ? "font-semibold text-emerald-700" : ""}>
+                    <span className={isBest(best.under_2_5?.price, o.under_2_5) ? "font-semibold text-emerald-700 dark:text-emerald-400" : ""}>
                       {fmt(o.under_2_5)}
                     </span>
                   </td>
                   <td className="py-2 pl-2 text-right text-xs">
                     {m != null ? (
-                      <span className={sharp ? "text-emerald-700" : "text-[var(--color-text-dim)]"}>
+                      <span className={sharp ? "text-emerald-700 dark:text-emerald-400" : "text-[var(--color-text-dim)]"}>
                         {m.toFixed(1)}%
                       </span>
                     ) : (

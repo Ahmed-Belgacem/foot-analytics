@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* The theme is driven by data-theme on <html>, set before first paint. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   /* Light editorial palette. Legacy token names are kept so existing
      components inherit the theme without a rewrite. */
@@ -19,9 +22,44 @@
   --color-pitch: #0b7a3d;
   --color-pl-purple: #3d195b;
 
+  /* Controls and data colours */
+  --color-btn: #111827;
+  --color-btn-text: #ffffff;
+  --color-draw: #b7791f;
+  --color-away: #1d4ed8;
+  --color-positive: #0b7a3d;
+  --color-warning: #b45309;
+  --color-negative: #be123c;
+
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-brand: #4ade80;
+  --color-brand-dark: #22c55e;
+  --color-bg-dark: #0b0f15;
+  --color-surface: #131a23;
+  --color-surface-light: #1b2430;
+  --color-border: #2a3543;
+  --color-text: #eef2ee;
+  --color-text-dim: #9aa7b6;
+
+  --color-paper: #0b0f15;
+  --color-ink: #eef2ee;
+  --color-rule: #28313d;
+  --color-pitch: #4ade80;
+  --color-pl-purple: #6d3fa0;
+
+  --color-btn: #eef2ee;
+  --color-btn-text: #0b0f15;
+  --color-draw: #d69e2e;
+  --color-away: #60a5fa;
+  --color-positive: #4ade80;
+  --color-warning: #fbbf24;
+  --color-negative: #fb7185;
 }
 
 html {
@@ -39,6 +77,10 @@ body {
 
 ::selection {
   background: rgba(11, 122, 61, 0.18);
+}
+
+:root[data-theme="dark"] ::selection {
+  background: rgba(74, 222, 128, 0.25);
 }
 
 .card {

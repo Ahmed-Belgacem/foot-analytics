@@ -47,7 +47,7 @@ function SkeletonList() {
       {[0, 1, 2].map((group) => (
         <div key={group}>
           <div className="mb-3 h-5 w-44 animate-pulse rounded bg-[var(--color-surface-light)]" />
-          <div className="overflow-hidden rounded-lg border border-[var(--color-rule)] bg-white">
+          <div className="overflow-hidden rounded-lg border border-[var(--color-rule)] bg-[var(--color-surface)]">
             {[0, 1, 2].map((row) => (
               <div
                 key={row}
@@ -217,7 +217,7 @@ export default function FixturesPage() {
           <select
             value={season}
             onChange={(event) => setSeason(event.target.value)}
-            className="rounded-md border border-[var(--color-rule)] bg-white px-3 py-2 text-sm font-medium normal-case tracking-normal text-[var(--color-text)] outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15"
+            className="rounded-md border border-[var(--color-rule)] bg-[var(--color-surface)] px-3 py-2 text-sm font-medium normal-case tracking-normal text-[var(--color-text)] outline-none focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15"
           >
             {seasons.length === 0 && season ? (
               <option value={season}>{season}</option>
@@ -277,7 +277,7 @@ export default function FixturesPage() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search teams…"
               aria-label="Search teams"
-              className="w-full rounded-md border border-[var(--color-rule)] bg-white py-1.5 pl-8 pr-3 text-sm outline-none placeholder:text-[var(--color-text-dim)] focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15 sm:w-56"
+              className="w-full rounded-md border border-[var(--color-rule)] bg-[var(--color-surface)] py-1.5 pl-8 pr-3 text-sm outline-none placeholder:text-[var(--color-text-dim)] focus:border-[var(--color-brand)] focus:ring-2 focus:ring-[var(--color-brand)]/15 sm:w-56"
             />
           </div>
         </div>
@@ -295,13 +295,13 @@ export default function FixturesPage() {
       {loading && <SkeletonList />}
 
       {!loading && error && (
-        <div className="mt-8 rounded-lg border border-rose-300 bg-rose-50 p-6 text-sm text-rose-800">
+        <div className="mt-8 rounded-lg border border-rose-300 bg-rose-50 p-6 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
           <p className="font-semibold">Could not load fixtures.</p>
           <p className="mt-1">{error} — is the backend running on port 8000?</p>
           <button
             type="button"
             onClick={() => setReload((value) => value + 1)}
-            className="mt-3 rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-800 hover:border-rose-500"
+            className="mt-3 rounded-md border border-rose-300 bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-rose-800 dark:border-rose-800 dark:text-rose-200 hover:border-rose-500"
           >
             Retry
           </button>
@@ -309,7 +309,7 @@ export default function FixturesPage() {
       )}
 
       {!loading && !error && groups.length === 0 && (
-        <div className="mt-8 rounded-lg border border-[var(--color-rule)] bg-white p-8 text-sm text-[var(--color-text-dim)]">
+        <div className="mt-8 rounded-lg border border-[var(--color-rule)] bg-[var(--color-surface)] p-8 text-sm text-[var(--color-text-dim)]">
           {normalizedQuery
             ? `No ${tab === "results" ? "results" : "fixtures"} match “${query.trim()}”.`
             : tab === "results"
@@ -335,7 +335,7 @@ export default function FixturesPage() {
                   {group.matches.length === 1 ? "match" : "matches"}
                 </span>
               </div>
-              <div className="overflow-hidden rounded-lg border border-[var(--color-rule)] bg-white">
+              <div className="overflow-hidden rounded-lg border border-[var(--color-rule)] bg-[var(--color-surface)]">
                 <div className="divide-y divide-[var(--color-rule)]">
                   {group.matches.map((match) => (
                     <MatchRow key={match.id} match={match} />

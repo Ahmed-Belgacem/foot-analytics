@@ -23,8 +23,8 @@ export default function ProbabilityBar({
         style={{ width: `${home * 100}%` }}
         className="bg-[var(--color-brand)]"
       />
-      <span style={{ width: `${draw * 100}%` }} className="bg-[#b7791f]" />
-      <span style={{ width: `${away * 100}%` }} className="bg-[#1d4ed8]" />
+      <span style={{ width: `${draw * 100}%` }} className="bg-[var(--color-draw)]" />
+      <span style={{ width: `${away * 100}%` }} className="bg-[var(--color-away)]" />
     </div>
   );
 }

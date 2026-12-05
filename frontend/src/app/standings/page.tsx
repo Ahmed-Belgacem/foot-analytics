@@ -63,11 +63,11 @@ export default function StandingsPage() {
                   <td
                     className={`py-2 pl-4 pr-2 font-mono text-xs ${
                       r.position <= 4
-                        ? "font-semibold text-emerald-700"
+                        ? "font-semibold text-emerald-700 dark:text-emerald-400"
                         : r.position <= 6
-                          ? "text-sky-700"
+                          ? "text-sky-700 dark:text-sky-400"
                           : r.position >= 18
-                            ? "text-rose-600"
+                            ? "text-rose-600 dark:text-rose-400"
                             : "text-[var(--color-text-dim)]"
                     }`}
                   >
@@ -84,7 +84,7 @@ export default function StandingsPage() {
                   <td className="py-2 text-center">{r.lost}</td>
                   <td className="py-2 text-right">{r.goals_for}</td>
                   <td className="py-2 text-right">{r.goals_against}</td>
-                  <td className={`py-2 text-right font-mono ${r.goal_difference > 0 ? "text-emerald-700" : r.goal_difference < 0 ? "text-rose-600" : ""}`}>
+                  <td className={`py-2 text-right font-mono ${r.goal_difference > 0 ? "text-emerald-700 dark:text-emerald-400" : r.goal_difference < 0 ? "text-rose-600 dark:text-rose-400" : ""}`}>
                     {r.goal_difference > 0 ? "+" : ""}
                     {r.goal_difference}
                   </td>

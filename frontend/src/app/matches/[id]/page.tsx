@@ -96,7 +96,7 @@ export default async function MatchPage({
 
           <div className="mb-4 grid grid-cols-3 gap-2 text-center text-sm">
             <div>
-              <div className="text-emerald-700">{pct(pred.home_win)}</div>
+              <div className="text-emerald-700 dark:text-emerald-400">{pct(pred.home_win)}</div>
               <div className="text-xs text-[var(--color-text-dim)]">Home win</div>
             </div>
             <div>
@@ -104,7 +104,7 @@ export default async function MatchPage({
               <div className="text-xs text-[var(--color-text-dim)]">Draw</div>
             </div>
             <div>
-              <div className="text-sky-700">{pct(pred.away_win)}</div>
+              <div className="text-sky-700 dark:text-sky-400">{pct(pred.away_win)}</div>
               <div className="text-xs text-[var(--color-text-dim)]">Away win</div>
             </div>
           </div>

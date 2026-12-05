@@ -30,7 +30,7 @@ function ValueRow({ pick, homeTeam, awayTeam }: { pick: ValuePick; homeTeam: str
         <div className="text-xs text-[var(--color-text-dim)]">
           {pick.bookmaker ?? "—"} @ {pick.decimal_odds?.toFixed(2) ?? "—"}
           {pick.value && (
-            <span className="ml-1 rounded bg-emerald-500/20 px-1 text-emerald-700">value</span>
+            <span className="ml-1 rounded bg-emerald-500/20 px-1 text-emerald-700 dark:text-emerald-400">value</span>
           )}
         </div>
       </div>
@@ -40,7 +40,7 @@ function ValueRow({ pick, homeTeam, awayTeam }: { pick: ValuePick; homeTeam: str
       </div>
       <div
         className={`w-20 text-right font-semibold ${
-          (pick.ev_percent ?? 0) > 0 ? "text-emerald-700" : "text-[var(--color-text-dim)]"
+          (pick.ev_percent ?? 0) > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-[var(--color-text-dim)]"
         }`}
       >
         {ev(pick.ev_percent)}
@@ -62,7 +62,7 @@ function OverUnderRow({ label, side }: { label: string; side?: OverUnderValue })
         <div className="text-xs text-[var(--color-text-dim)]">
           {side.bookmaker ?? "—"} @ {side.decimal_odds?.toFixed(2) ?? "—"}
           {side.value && (
-            <span className="ml-1 rounded bg-emerald-500/20 px-1 text-emerald-700">value</span>
+            <span className="ml-1 rounded bg-emerald-500/20 px-1 text-emerald-700 dark:text-emerald-400">value</span>
           )}
         </div>
       </div>
@@ -71,7 +71,7 @@ function OverUnderRow({ label, side }: { label: string; side?: OverUnderValue })
       </div>
       <div
         className={`w-20 text-right font-semibold ${
-          (side.ev_percent ?? 0) > 0 ? "text-emerald-700" : "text-[var(--color-text-dim)]"
+          (side.ev_percent ?? 0) > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-[var(--color-text-dim)]"
         }`}
       >
         {ev(side.ev_percent)}
@@ -92,7 +92,7 @@ export default function ValueCard({ value, homeTeam, awayTeam }: Props) {
         <h2 className="text-lg font-semibold text-[var(--color-brand)]">Value check</h2>
         <span
           className={`rounded px-2 py-0.5 text-xs font-medium ${
-            anyValue ? "bg-emerald-500/20 text-emerald-700" : "bg-[var(--color-surface-light)] text-[var(--color-text-dim)]"
+            anyValue ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400" : "bg-[var(--color-surface-light)] text-[var(--color-text-dim)]"
           }`}
         >
           {anyValue ? "positive EV found" : "no positive EV"}

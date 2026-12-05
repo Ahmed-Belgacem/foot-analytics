@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   fetchFixtures,
@@ -301,7 +302,7 @@ export default async function LandingPage() {
   return (
     <div>
       {loadError && (
-        <div className="mb-6 rounded-md border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="mb-6 rounded-md border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
           Live model data could not be loaded. Check that the backend is
           running on port 8000 and refresh.
         </div>
@@ -312,10 +313,7 @@ export default async function LandingPage() {
         <div>
           <p className="eyebrow">Model-driven Premier League analysis</p>
           <h1 className="mt-4 font-display text-[2.75rem] font-semibold leading-[1.03] tracking-tight sm:text-6xl">
-            The Premier League,{" "}
-            <span className="italic text-[var(--color-brand)]">
-              priced before kickoff.
-            </span>
+            Premier League predictions
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-[var(--color-text-dim)] sm:text-lg sm:leading-8">
             A Poisson goals model turns three decades of results into 1X2 and
@@ -324,13 +322,13 @@ export default async function LandingPage() {
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link
               href="/fixtures"
-              className="rounded-md bg-[var(--color-text)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand)]"
+              className="rounded-md bg-[var(--color-btn)] px-5 py-3 text-sm font-semibold text-[var(--color-btn-text)] transition-opacity hover:opacity-90"
             >
               Browse fixtures
             </Link>
             <Link
               href="/performance"
-              className="rounded-md border border-[var(--color-rule)] bg-white px-5 py-3 text-sm font-semibold transition-colors hover:border-[var(--color-text)]"
+              className="rounded-md border border-[var(--color-rule)] bg-[var(--color-surface)] px-5 py-3 text-sm font-semibold transition-colors hover:border-[var(--color-text)]"
             >
               See the model&apos;s record
             </Link>
@@ -342,6 +340,36 @@ export default async function LandingPage() {
 
         <FeaturedFixture fixture={featured} />
       </section>
+
+      {/* Matchday photo */}
+      <figure className="mt-8 overflow-hidden rounded-lg border border-[var(--color-rule)] bg-[var(--color-surface)]">
+        <div className="relative aspect-[16/9] sm:aspect-[3/1] lg:aspect-[4.72/1]">
+          <Image
+            src="/emirates-stadium.jpg"
+            alt="Interior of a Premier League stadium before kickoff"
+            fill
+            priority
+            sizes="(min-width: 1152px) 1120px, 100vw"
+            className="object-cover object-center"
+          />
+        </div>
+        <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[var(--color-rule)] px-4 py-2.5 text-[11px] text-[var(--color-text-dim)]">
+          <span className="font-semibold uppercase tracking-[0.16em]">
+            Premier League matchday
+          </span>
+          <span>
+            Emirates Stadium, London · Photo: Ed g2s / Wikimedia Commons,{" "}
+            <a
+              href="https://creativecommons.org/licenses/by-sa/3.0/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline decoration-[var(--color-rule)] underline-offset-2 hover:text-[var(--color-text)]"
+            >
+              CC BY-SA 3.0
+            </a>
+          </span>
+        </figcaption>
+      </figure>
 
       <StatBand stats={stats} />
 
@@ -386,7 +414,7 @@ export default async function LandingPage() {
         </div>
 
         {upcoming.length > 0 ? (
-          <div className="mt-6 overflow-hidden rounded-lg border border-[var(--color-rule)] bg-white">
+          <div className="mt-6 overflow-hidden rounded-lg border border-[var(--color-rule)] bg-[var(--color-surface)]">
             <div className="divide-y divide-[var(--color-rule)]">
               {upcoming.slice(0, 6).map((match) => (
                 <MatchRow key={match.id} match={match} />
@@ -394,7 +422,7 @@ export default async function LandingPage() {
             </div>
           </div>
         ) : (
-          <div className="mt-6 rounded-lg border border-[var(--color-rule)] bg-white p-6 text-sm text-[var(--color-text-dim)]">
+          <div className="mt-6 rounded-lg border border-[var(--color-rule)] bg-[var(--color-surface)] p-6 text-sm text-[var(--color-text-dim)]">
             No upcoming fixtures are loaded. The scheduler will populate them
             on its next run.
           </div>
@@ -430,79 +458,6 @@ export default async function LandingPage() {
               </p>
             </Link>
           ))}
-        </div>
-      </section>
-
-      {/* Transparency */}
-      <section className="border-t border-[var(--color-rule)] py-12 sm:py-14">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
-          <div>
-            <SectionHeading
-              eyebrow="Transparency"
-              title="A model you can audit"
-              deck="Most predictions are judged only by whether they felt right. This one keeps score."
-            />
-            <ul className="mt-6 space-y-4">
-              {[
-                {
-                  title: "Fitted only on the past",
-                  body: "Each prediction uses results available before that match's kickoff — never the game it is predicting.",
-                },
-                {
-                  title: "One probability per outcome",
-                  body: "Home, draw, away and over/under are explicit numbers, not vague tips or hindsight.",
-                },
-                {
-                  title: "Public record",
-                  body: "Accuracy, Brier score and log-loss are recalculated as results arrive, including the misses.",
-                },
-              ].map((item) => (
-                <li key={item.title} className="flex gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-brand)]"
-                  />
-                  <div>
-                    <div className="text-sm font-semibold">{item.title}</div>
-                    <p className="mt-1 text-sm leading-6 text-[var(--color-text-dim)]">
-                      {item.body}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="card self-start p-6">
-            <div className="eyebrow">The bottom line</div>
-            <p className="mt-3 font-display text-2xl font-semibold leading-snug">
-              A football model is only as good as the record it leaves behind.
-            </p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--color-rule)] pt-5">
-              <div>
-                <div className="tabular text-2xl font-semibold">
-                  {performance?.resolved ?? "—"}
-                </div>
-                <div className="text-[10px] font-bold uppercase tracking-wide text-[var(--color-text-dim)]">
-                  Matches graded
-                </div>
-              </div>
-              <div>
-                <div className="tabular text-2xl font-semibold">
-                  {fixed(performance?.brier, 3)}
-                </div>
-                <div className="text-[10px] font-bold uppercase tracking-wide text-[var(--color-text-dim)]">
-                  Brier score
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/performance"
-              className="mt-5 inline-flex text-sm font-semibold text-[var(--color-brand)] hover:underline"
-            >
-              Read the full record →
-            </Link>
-          </div>
         </div>
       </section>
     </div>
