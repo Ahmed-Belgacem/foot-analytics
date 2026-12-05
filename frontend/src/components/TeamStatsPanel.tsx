@@ -35,19 +35,31 @@ export default function TeamStatsPanel({ teamName, stats }: Props) {
       </div>
 
       <div className="border-t border-[var(--color-border)] pt-3">
-        <div className="mb-2 text-xs text-[var(--color-text-dim)]">Goals (per game)</div>
+        <div className="mb-2 text-xs text-[var(--color-text-dim)]">
+          Goals (per game) · this season to date
+        </div>
         <div className="grid grid-cols-3 gap-2 text-center text-sm">
           <div>
             <div className="font-semibold text-emerald-400">{stats.goals_overall.for_per_game}</div>
-            <div className="text-[10px] text-[var(--color-text-dim)]">F overall</div>
+            <div className="text-[10px] text-[var(--color-text-dim)]">For · season</div>
           </div>
           <div>
             <div className="font-semibold text-rose-400">{stats.goals_overall.against_per_game}</div>
-            <div className="text-[10px] text-[var(--color-text-dim)]">A overall</div>
+            <div className="text-[10px] text-[var(--color-text-dim)]">Against · season</div>
           </div>
           <div>
             <div className="font-semibold">{stats.goals_recent5.for_per_game}</div>
-            <div className="text-[10px] text-[var(--color-text-dim)]">F last 5</div>
+            <div className="text-[10px] text-[var(--color-text-dim)]">For · last 5</div>
+          </div>
+        </div>
+        <div className="mt-2 w-full">
+          <div className="mb-1 flex justify-between text-[10px] text-[var(--color-text-dim)]">
+            <span>Avg goals scored</span>
+            <span>Avg conceded</span>
+          </div>
+          <div className="flex justify-between text-[10px] text-[var(--color-text-dim)]">
+            <span className="text-emerald-400">{stats.goals_overall.for_per_game}</span>
+            <span className="text-rose-400">{stats.goals_overall.against_per_game}</span>
           </div>
         </div>
       </div>

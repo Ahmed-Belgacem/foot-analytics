@@ -16,7 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backend/
 
-from scripts.sync_live import sync
+from scripts.sync_live import sync as sync_live
+from scripts.sync_current_season import sync as sync_season
 from scripts.sync_lineups import sync as sync_lineups
 from scripts.precompute_predictions import precompute
 
@@ -26,10 +27,15 @@ REFRESH_HOURS = 3
 def run_once() -> None:
     t0 = time.time()
     try:
-        result = sync()
-        print(f"[{datetime.now():%H:%M}] sync: {result}", flush=True)
+        result = sync_season()
+        print(f"[{datetime.now():%H:%M}] season: {result}", flush=True)
     except Exception as e:
-        print(f"[{datetime.now():%H:%M}] sync FAILED: {e!r}", flush=True)
+        print(f"[{datetime.now():%H:%M}] season FAILED: {e!r}", flush=True)
+    try:
+        result = sync_live()
+        print(f"[{datetime.now():%H:%M}] odds: {result}", flush=True)
+    except Exception as e:
+        print(f"[{datetime.now():%H:%M}] odds FAILED: {e!r}", flush=True)
     try:
         result = sync_lineups()
         print(f"[{datetime.now():%H:%M}] lineups: {result}", flush=True)

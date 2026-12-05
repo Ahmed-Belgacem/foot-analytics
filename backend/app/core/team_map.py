@@ -12,6 +12,7 @@ API_TO_DB = {
     "Bournemouth": "Bournemouth",
     "Brentford": "Brentford",
     "Brighton and Hove Albion": "Brighton",
+    "Brighton & Hove Albion": "Brighton",
     "Burnley": "Burnley",
     "Chelsea": "Chelsea",
     "Coventry City": "Coventry City",

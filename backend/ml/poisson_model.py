@@ -115,7 +115,7 @@ class PoissonModel:
         x0 = np.zeros(2 * k + 1 + n_rho)
         x0[2 * k] = home_adv_est
 
-        res = opt.minimize(nll, x0, method="L-BFGS-B")
+        res = opt.minimize(nll, x0, method="L-BFGS-B", options={"maxiter": 30000, "maxfun": 50000})
 
         if not res.success:
             print(f"  [warn] fit did not converge: {res.message}")

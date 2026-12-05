@@ -98,7 +98,11 @@ def _goals_average(team: str, df: pd.DataFrame, n_last: int | None = None, up_to
 
 
 def team_stats_for_match(team: str, up_to: pd.Timestamp, df: pd.DataFrame) -> dict:
-    """All team-level stats for a match. Excludes the match itself via date < up_to."""
+    """All team-level stats for a match. Excludes the match itself via date < up_to.
+
+    `df` is expected to be the current season's matches only (see
+    compute_match_analysis), so form/goals are always "this season to date".
+    """
     return {
         "form5": _team_form(team, up_to, df, 5),
         "form10": _team_form(team, up_to, df, 10),
@@ -108,7 +112,13 @@ def team_stats_for_match(team: str, up_to: pd.Timestamp, df: pd.DataFrame) -> di
         "goals_overall": _goals_average(team, df, up_to=up_to),
         "goals_recent10": _goals_average(team, df, 10, up_to),
         "goals_recent5": _goals_average(team, df, 5, up_to),
+        "scope": "current season",
     }
+
+
+def _played_this_season(team: str, df: pd.DataFrame, up_to: pd.Timestamp) -> int:
+    mask = (df["date"] < up_to) & ((df["home_team"] == team) | (df["away_team"] == team))
+    return int(mask.sum())
 
 
 def compute_match_analysis(match_id: int, db, prediction: dict | None = None) -> dict:
@@ -125,11 +135,14 @@ def compute_match_analysis(match_id: int, db, prediction: dict | None = None) ->
     home_team = match.home_team.name if match.home_team else None
     away_team = match.away_team.name if match.away_team else None
 
-    df = load_matches_cached()
+    # Team stats (form, win rate, goals) derive from the match's own season
+    # only — form must not roll over matches from previous seasons.
+    df = load_matches_cached(seasons=[match.season])
     up_to = pd.Timestamp(match.date)
 
     payload = {
         "match_id": match_id,
+        "season": match.season,
         "date": str(match.date),
         "status": match.status.value if match.status else None,
         "home_team": home_team,
@@ -140,8 +153,10 @@ def compute_match_analysis(match_id: int, db, prediction: dict | None = None) ->
 
     if home_team:
         payload["home_stats"] = team_stats_for_match(home_team, up_to, df)
+        payload["home_season_played"] = _played_this_season(home_team, df, up_to)
     if away_team:
         payload["away_stats"] = team_stats_for_match(away_team, up_to, df)
+        payload["away_season_played"] = _played_this_season(away_team, df, up_to)
 
     if prediction:
         payload["prediction"] = prediction

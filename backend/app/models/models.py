@@ -104,6 +104,22 @@ class Lineup(Base):
     timestamp = Column(DateTime, nullable=False)
 
 
+class Injury(Base):
+    __tablename__ = "injuries"
+
+    id = Column(Integer, primary_key=True)
+    team_id = Column(Integer, ForeignKey("teams.id"), nullable=False, index=True)
+    player_name = Column(String(100), nullable=False)
+    player_id = Column(Integer)
+    position = Column(String(60))
+    age = Column(Integer)
+    injury = Column(String(120))
+    since = Column(Date)
+    expected_return = Column(String(120))
+    duration_days = Column(Integer)
+    updated_at = Column(DateTime, nullable=False)
+
+
 class Prediction(Base):
     __tablename__ = "predictions"
     __table_args__ = (

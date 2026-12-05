@@ -1,5 +1,6 @@
 import { fetchMatch, fetchMatchAnalysis } from "@/lib/api";
 import ConfidenceGauge from "@/components/ConfidenceGauge";
+import InjuryPanel from "@/components/InjuryPanel";
 import LineupPanel from "@/components/LineupPanel";
 import OddsComparison from "@/components/OddsComparison";
 import TeamStatsPanel from "@/components/TeamStatsPanel";
@@ -131,11 +132,19 @@ export default async function MatchPage({
         </div>
       )}
 
-      {/* Team news — confirmed lineups (~1h before kickoff) */}
+      {/* Team news — injuries + confirmed lineups (~1h before kickoff) */}
       <section>
         <h2 className="mb-3 text-lg font-semibold">Team news & lineups</h2>
-        {analysis.lineups?.home || analysis.lineups?.away ? (
+
+        {analysis.injuries?.home.length || analysis.injuries?.away.length ? (
           <div className="grid gap-4 md:grid-cols-2">
+            <InjuryPanel side={analysis.injuries.home} name={match.home_team?.name ?? "Home"} />
+            <InjuryPanel side={analysis.injuries.away} name={match.away_team?.name ?? "Away"} />
+          </div>
+        ) : null}
+
+        {analysis.lineups?.home || analysis.lineups?.away ? (
+          <div className={`grid gap-4 md:grid-cols-2 ${analysis.injuries?.home.length || analysis.injuries?.away.length ? "mt-4" : ""}`}>
             {analysis.lineups.home && <LineupPanel side={analysis.lineups.home} />}
             {analysis.lineups.away && <LineupPanel side={analysis.lineups.away} />}
           </div>

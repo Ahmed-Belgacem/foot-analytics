@@ -131,5 +131,38 @@ def analyze_match(match_id: int, db) -> dict:
         }
     result["lineups"] = lineups
 
+    from app.models.models import Injury
+    injuries = {"home": [], "away": []}
+    updated_at = None
+    for side, team in teams.items():
+        rows = (
+            db.query(Injury)
+            .filter(Injury.team_id == team.id)
+            .order_by(Injury.duration_days.desc().nulls_last())
+            .all()
+        )
+        injuries[side] = [
+            {
+                "player_name": r.player_name,
+                "position": r.position,
+                "age": r.age,
+                "injury": r.injury,
+                "since": r.since.isoformat() if r.since else None,
+                "expected_return": r.expected_return,
+                "duration_days": r.duration_days,
+            }
+            for r in rows
+        ]
+        if rows:
+            latest = max(r.updated_at for r in rows)
+            if updated_at is None or latest > updated_at:
+                updated_at = latest
+    result["injuries"] = {
+        "home": injuries["home"],
+        "away": injuries["away"],
+        "source": "transfermarkt",
+        "updated_at": updated_at.isoformat() if updated_at else None,
+    }
+
     _ANALYSIS_CACHE[match_id] = (now, result)
     return result

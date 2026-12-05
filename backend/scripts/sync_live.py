@@ -71,7 +71,15 @@ def _parse_odds(bookmaker: dict, home_team: str, away_team: str) -> dict:
     return out
 
 
-def _upsert_match(session: Session, f: dict) -> Match:
+def _managed_season(session: Session) -> str | None:
+    """Latest season in the DB — the one the official PL feed synchronizes
+    (see scripts/sync_current_season.py). Odds may attach to its matches, but
+    that season's fixtures must never be created here (no ghost placeholders)."""
+    row = session.query(Match.season).order_by(Match.season.desc()).first()
+    return row[0] if row else None
+
+
+def _upsert_match(session: Session, f: dict) -> Match | None:
     home_name = resolve_db_name(f["home_team"])
     away_name = resolve_db_name(f["away_team"])
 
@@ -86,6 +94,8 @@ def _upsert_match(session: Session, f: dict) -> Match:
     home, away = get_team(home_name), get_team(away_name)
 
     match_date = datetime.fromisoformat(f["commence_time"].replace("Z", "+00:00")).date()
+    season = season_for(match_date)
+    managed = _managed_season(session)
 
     match = session.execute(
         select(Match).where(
@@ -96,8 +106,12 @@ def _upsert_match(session: Session, f: dict) -> Match:
     ).scalar_one_or_none()
 
     if match is None:
+        if managed is not None and season == managed:
+            # Fixtures for the current season come from the official PL feed;
+            # never invent placeholder matches for it.
+            return None
         match = Match(
-            season=season_for(match_date),
+            season=season,
             date=match_date,
             home_team_id=home.id,
             away_team_id=away.id,
@@ -131,6 +145,8 @@ def sync(api_key: str | None = None) -> dict:
         new_m, updated_odds = 0, 0
         for f in fixtures:
             match = _upsert_match(session, f)
+            if match is None:
+                continue  # current-season fixture handled by the PL-feed sync
             new_m += 1
             for bm in f.get("bookmakers", []):
                 before = len(match.odds)

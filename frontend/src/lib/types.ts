@@ -108,6 +108,16 @@ export interface MatchLineup {
   updated_at?: string | null;
 }
 
+export interface InjuryInfo {
+  player_name: string;
+  position?: string | null;
+  age?: number | null;
+  injury?: string | null;
+  since?: string | null;
+  expected_return?: string | null;
+  duration_days?: number | null;
+}
+
 export interface MatchAnalysis {
   match_id: number;
   date: string;
@@ -119,6 +129,12 @@ export interface MatchAnalysis {
   home_stats?: TeamStats;
   away_stats?: TeamStats;
   lineups?: { home: MatchLineup | null; away: MatchLineup | null } | null;
+  injuries?: {
+    home: InjuryInfo[];
+    away: InjuryInfo[];
+    source?: string | null;
+    updated_at?: string | null;
+  } | null;
   prediction?: {
     home_win: number;
     draw: number;
