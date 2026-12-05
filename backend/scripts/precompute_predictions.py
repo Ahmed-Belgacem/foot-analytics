@@ -42,12 +42,29 @@ def _store(db: Session, match: Match, pred: dict) -> None:
     )
 
 
-def precompute(db: Session | None = None, force_scheduled: bool = False) -> int:
+def precompute(
+    db: Session | None = None,
+    force_scheduled: bool = False,
+    force_season: str | None = None,
+) -> int:
     own = db is None
     db = db or SessionLocal()
     try:
         all_finished = load_matches()
         count = 0
+
+        # Rewrite an entire season (finished + scheduled) after a model fix.
+        # Finished rows become "missing" below, so the backfill regenerates them.
+        if force_season:
+            season_ids = db.query(Match.id).filter(Match.season == force_season)
+            deleted = (
+                db.query(Prediction)
+                .filter(Prediction.match_id.in_(season_ids))
+                .delete(synchronize_session=False)
+            )
+            db.commit()
+            print(f"cleared {deleted} predictions for {force_season}")
+            force_scheduled = True
 
         # Scheduled predictions only need a recompute when the training data
         # gained a finished match AFTER they were generated (each unique match
@@ -83,25 +100,31 @@ def precompute(db: Session | None = None, force_scheduled: bool = False) -> int:
                 pred = predict_match(match.home_team.name, match.away_team.name, match.date, all_finished)
                 _store(db, match, pred)
                 count += 1
+                if count % 25 == 0:
+                    print(f"  ...{count} scheduled", flush=True)
 
         # Retro backfill: resolved fixtures with no stored prediction. The
         # model only sees matches strictly before each fixture's kickoff
         # (predict_match -> date < up_to), so this is exactly what the model
         # would have predicted pre-match — it feeds the model-performance page.
-        finished_missing = (
-            db.query(Match)
-            .filter(
-                Match.status == MatchStatus.FINISHED,
-                ~exists().where(Prediction.match_id == Match.id),
-            )
-            .all()
+        finished_query = db.query(Match).filter(
+            Match.status == MatchStatus.FINISHED,
+            ~exists().where(Prediction.match_id == Match.id),
         )
+        # When rewriting one season, only re-backfill that season's results.
+        # Otherwise an empty predictions table would try to regenerate all 33
+        # historical seasons (thousands of per-matchday model fits).
+        if force_season:
+            finished_query = finished_query.filter(Match.season == force_season)
+        finished_missing = finished_query.all()
         for match in finished_missing:
             if not match.home_team or not match.away_team:
                 continue
             pred = predict_match(match.home_team.name, match.away_team.name, match.date, all_finished)
             _store(db, match, pred)
             count += 1
+            if count % 25 == 0:
+                print(f"  ...{count} total", flush=True)
 
         db.commit()
         return count
@@ -111,5 +134,12 @@ def precompute(db: Session | None = None, force_scheduled: bool = False) -> int:
 
 
 if __name__ == "__main__":
-    n = precompute()
-    print(f"predicted {n} scheduled fixtures")
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Precompute stored match predictions")
+    parser.add_argument("--force-scheduled", action="store_true")
+    parser.add_argument("--force-season", help="delete + recompute all predictions for a season, e.g. 2026-27")
+    args = parser.parse_args()
+
+    n = precompute(force_scheduled=args.force_scheduled, force_season=args.force_season)
+    print(f"predicted {n} fixtures")

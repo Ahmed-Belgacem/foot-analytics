@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+  agentRules: false,
   async rewrites() {
     return [
       {

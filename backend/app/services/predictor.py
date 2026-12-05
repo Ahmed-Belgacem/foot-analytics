@@ -32,6 +32,13 @@ def _all_before(df: pd.DataFrame, up_to: pd.Timestamp) -> pd.DataFrame:
 
 
 def _fit_model(up_to: pd.Timestamp, all_df: pd.DataFrame) -> "PoissonModel":
+    # Any cutoff after the latest finished match trains on the same data, so cap
+    # it: every future fixture can share one fit instead of refitting per date.
+    if len(all_df):
+        cap = all_df["date"].max() + pd.Timedelta(days=1)
+        if up_to > cap:
+            up_to = cap
+
     key = (id(all_df), int(up_to.value))
     hit = _FIT_CACHE.get(key)
     if hit is not None and hit[1] is all_df:

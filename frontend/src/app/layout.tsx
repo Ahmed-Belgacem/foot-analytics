@@ -29,6 +29,18 @@ export default function RootLayout({
               >
                 Standings
               </a>
+              <a
+                href="/performance"
+                className="text-[var(--color-text-dim)] transition-colors hover:text-[var(--color-brand)]"
+              >
+                Model Performance
+              </a>
+              <a
+                href="/goals"
+                className="text-[var(--color-text-dim)] transition-colors hover:text-[var(--color-brand)]"
+              >
+                Goals &amp; xG
+              </a>
             </nav>
           </div>
         </header>

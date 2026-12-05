@@ -258,3 +258,108 @@ export interface TeamProfile {
   recent_results: TeamResult[];
   upcoming: TeamUpcoming[];
 }
+export interface ModelPerformanceRow {
+  match_id: number;
+  date: string;
+  season: string;
+  home: string;
+  away: string;
+  home_goals: number;
+  away_goals: number;
+  pick: "H" | "D" | "A";
+  probs: { home: number; draw: number; away: number };
+  confidence?: number | null;
+  expected_home_goals?: number | null;
+  expected_away_goals?: number | null;
+  model_version?: string | null;
+  generated_at?: string | null;
+  correct: boolean;
+}
+
+export interface PerformanceTier {
+  tier: string;
+  count: number;
+  correct: number;
+  accuracy: number | null;
+}
+
+export interface PerformanceOutcome {
+  pick: string;
+  count: number;
+  correct: number;
+  accuracy: number | null;
+}
+
+export interface ModelPerformance {
+  season: string | null;
+  total: number;
+  resolved: number;
+  finished_total: number;
+  unpredicted: number;
+  correct: number;
+  accuracy: number | null;
+  brier: number | null;
+  log_loss: number | null;
+  avg_confidence: number | null;
+  by_confidence: PerformanceTier[];
+  by_outcome: PerformanceOutcome[];
+  rows: ModelPerformanceRow[];
+}
+
+export interface GoalsPerformanceRow {
+  match_id: number;
+  date: string;
+  season: string;
+  home: string;
+  away: string;
+  home_goals: number;
+  away_goals: number;
+  total_goals: number;
+  over_prob: number;
+  under_prob: number;
+  pick: "over" | "under";
+  actual: "over" | "under";
+  correct: boolean;
+  expected_home_goals: number;
+  expected_away_goals: number;
+  expected_total_goals: number;
+  home_error: number;
+  away_error: number;
+  total_error: number;
+  within_1: boolean;
+}
+
+export interface MarketSide {
+  count: number;
+  correct: number;
+  accuracy: number | null;
+}
+
+export interface OverUnderPerformance {
+  accuracy: number | null;
+  brier: number | null;
+  log_loss: number | null;
+  actual_over: number;
+  actual_under: number;
+  over: MarketSide;
+  under: MarketSide;
+}
+
+export interface XgPerformance {
+  mae_total: number | null;
+  rmse_total: number | null;
+  bias_total: number | null;
+  mae_home: number | null;
+  mae_away: number | null;
+  within_1: number | null;
+}
+
+export interface GoalsPerformance {
+  season: string | null;
+  total: number;
+  finished_total: number;
+  unpredicted: number;
+  over_under: OverUnderPerformance;
+  xg: XgPerformance;
+  rows: GoalsPerformanceRow[];
+}

@@ -44,9 +44,10 @@ def _dc_tau(x, y, lh, la, rho):
 
 
 class PoissonModel:
-    def __init__(self, reg: float = 0.5, dc: bool = False):
+    def __init__(self, reg: float = 0.5, dc: bool = False, shrink_games: float = 12.0):
         self.reg = reg
         self.dc = dc
+        self.shrink_games = shrink_games
         self.rho_ = 0.0
         self.teams_: list[str] = []
 
@@ -73,10 +74,13 @@ class PoissonModel:
         ya = df["away_goals"].to_numpy().astype(float)
 
         if weights is None:
-            w = np.ones(len(df))
+            w_raw = np.ones(len(df))
         else:
-            w = np.asarray(weights, dtype=float)
-            w = w / w.sum() * len(df)  # normalize to preserve effective sample size
+            w_raw = np.asarray(weights, dtype=float)
+        # Normalize to preserve effective sample size. Keep the raw weights too:
+        # the per-team shrinkage below must use real effective games, not the
+        # inflated weights (recent matches are up-weighted ~10-35x here).
+        w = w_raw / w_raw.sum() * len(df)
 
         mu_est = (yh.mean() + ya.mean()) / 2.0
         self.base_ = np.log(mu_est + 1e-6)
@@ -122,8 +126,19 @@ class PoissonModel:
 
         att_free = res.x[:k]
         deff_free = res.x[k:2 * k]
-        self.att_ = np.concatenate([att_free, [0.0]])
-        self.deff_ = np.concatenate([deff_free, [0.0]])
+        att = np.concatenate([att_free, [0.0]])
+        deff = np.concatenate([deff_free, [0.0]])
+
+        # Empirical-Bayes shrinkage toward league average for low-sample teams.
+        # A 3-game promoted side otherwise gets an absurd attack/defence from a
+        # handful of results. 1-exp(-W/K) is ~0 for tiny W and ~1 once a team has
+        # a real sample, so established teams are left almost untouched.
+        w_team = np.zeros(n)
+        np.add.at(w_team, home_i, w_raw)
+        np.add.at(w_team, away_i, w_raw)
+        shrink = 1.0 - np.exp(-w_team / self.shrink_games)
+        self.att_ = att * shrink
+        self.deff_ = deff * shrink
         self.home_adv_ = res.x[2 * k]
         self.rho_ = res.x[2 * k + 1] if self.dc else 0.0
         self.idx_ = idx
@@ -137,7 +152,10 @@ class PoissonModel:
         def_home = self.deff_[self.idx_[home]] if home in self.idx_ else 0.0
         lh = np.exp(self.base_ + attacker_home - def_away + self.home_adv_)
         la = np.exp(self.base_ + attacker_away - def_home - self.home_adv_)
-        return float(lh), float(la)
+        # Guardrail against pathological estimates after strong shrinkage.
+        lh = float(np.clip(lh, 0.2, 4.5))
+        la = float(np.clip(la, 0.2, 4.5))
+        return lh, la
 
     def _joint(self, a: int, b: int, lh: float, la: float, ph, pa) -> float:
         p = ph[a] * pa[b]

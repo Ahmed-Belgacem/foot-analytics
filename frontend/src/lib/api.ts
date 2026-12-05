@@ -7,6 +7,8 @@ import type {
   StandingsData,
   TeamProfile,
   ScheduledFixture,
+  ModelPerformance,
+  GoalsPerformance,
 } from "./types";
 
 const API_BASE =
@@ -67,4 +69,11 @@ export async function fetchCurrentStandings(): Promise<StandingsData> {
 
 export async function fetchTeam(id: string | number): Promise<TeamProfile> {
   return get<TeamProfile>(`/teams/${id}`);
+}
+export async function fetchModelPerformance(limit = 500): Promise<ModelPerformance> {
+  return get<ModelPerformance>(`/predictions/performance?limit=${limit}`);
+}
+
+export async function fetchGoalsPerformance(limit = 500): Promise<GoalsPerformance> {
+  return get<GoalsPerformance>(`/predictions/goals-performance?limit=${limit}`);
 }

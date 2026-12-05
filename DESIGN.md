@@ -116,8 +116,8 @@ We validate the model with **walk-forward validation** (expanding window): at ea
 ### Results (12 held-out seasons, 4,560 matches)
 | Model | Log-loss | Brier | Accuracy |
 |-------|----------|-------|----------|
-| **Our Poisson model** (reg=0.5, decay=400d) | 0.986 | 0.587 | 52.4% |
-| **Pinnacle closing odds** (benchmark, n=4,363) | 0.954 | 0.565 | 55.0% |
+| **Our Poisson model** (reg=0.5, decay=400d, low-sample shrinkage) | 0.988 | 0.589 | 52.3% |
+| **Pinnacle closing odds** (benchmark, n=4,390) | 0.954 | 0.565 | 54.9% |
 | **market_max closing odds** (benchmark) | 0.955 | 0.566 | 54.7% |
 
 ### Model R&D summary (what we actually tried)
@@ -126,6 +126,7 @@ We validate the model with **walk-forward validation** (expanding window): at ea
 | Backfill from 4 → **33 seasons** (1,520 → 12,724 matches) | log-loss 0.977 → 0.986 on the wider panel (the old number was an easier 2-fold, 4-season test) |
 | **Hyperparameter grid** (reg ∈ 0.05-1.0, decay ∈ 300-2000) | plateau ≈ 0.986; best config reg=0.05/decay=300 is statistically indistinguishable from the baseline |
 | **Dixon-Coles** low-score correction (`dc=True`) | no gain (0.988 vs 0.988 on matched config) |
+| **Low-sample shrinkage** (promoted sides with only a few games) | fixes early-season blow-ups (xG 0.07→~1.0); backtest unchanged (0.988 vs 0.986) |
 | **XGBoost** on rolling form features (ppg, goals for/against over trailing window) | *much* worse — 1.116 vs 0.986 Poisson; crude rolling form is no substitute for the model's joint attack/defence structure |
 | Exploit **opening→closing line movement** | blocked: the data package ships closing odds only; opening odds would come from football-data.co.uk's raw CSVs |
 
