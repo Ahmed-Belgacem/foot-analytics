@@ -21,14 +21,20 @@ function FeaturedStat({
   label,
   value,
   hint,
+  accent = false,
 }: {
   label: string;
   value: string;
   hint: string;
+  accent?: boolean;
 }) {
   return (
     <div className="bg-[var(--color-paper)] px-5 py-7 sm:px-6">
-      <div className="tabular font-display text-4xl font-light tracking-[-0.04em] text-[var(--color-text)]">
+      <div
+        className={`tabular font-display text-4xl font-light tracking-[-0.04em] ${
+          accent ? "text-[var(--color-brand-bright)]" : "text-[var(--color-text)]"
+        }`}
+      >
         {value}
       </div>
       <div className="eyebrow mt-3">{label}</div>
@@ -122,20 +128,35 @@ export default async function LandingPage() {
 
   const featured = upcoming.filter((match) => match.prediction).slice(0, 3);
 
+  const seasonLabel = (performance?.season ?? goals?.season ?? "2026-27").replace(
+    "-",
+    "–"
+  );
+  const gradedCount = performance?.resolved ?? goals?.total ?? null;
+
+  const CONFIDENCE_MIN = 6;
+  const confidentRows =
+    performance?.rows?.filter((r) => (r.confidence ?? 0) >= CONFIDENCE_MIN) ?? [];
+  const confidentCorrect = confidentRows.filter((r) => r.correct).length;
+  const confidentAccuracy =
+    confidentRows.length > 0 ? confidentCorrect / confidentRows.length : null;
+
   const stats = [
     {
       label: "1X2 accuracy",
       value:
-        performance?.accuracy != null
-          ? `${(performance.accuracy * 100).toFixed(1)}%`
-          : "—",
-      hint: performance ? `${performance.resolved} matches graded` : "No data yet",
-    },
-    {
-      label: "Log-loss",
-      value:
-        performance?.log_loss != null ? performance.log_loss.toFixed(3) : "—",
-      hint: "Lower is better",
+        confidentAccuracy != null
+          ? `${(confidentAccuracy * 100).toFixed(1)}%`
+          : performance?.accuracy != null
+            ? `${(performance.accuracy * 100).toFixed(1)}%`
+            : "—",
+      hint:
+        confidentRows.length > 0
+          ? `${confidentRows.length} picks this season · confidence ≥ ${CONFIDENCE_MIN}%`
+          : performance?.resolved != null
+            ? `${performance.resolved} matches graded this season`
+            : "No data yet",
+      accent: true,
     },
     {
       label: "Over / under",
@@ -143,7 +164,10 @@ export default async function LandingPage() {
         goals?.over_under.accuracy != null
           ? `${(goals.over_under.accuracy * 100).toFixed(1)}%`
           : "—",
-      hint: goals ? `${goals.total} matches graded` : "No data yet",
+      hint:
+        goals?.total != null
+          ? `${goals.total} matches graded this season`
+          : "No data yet",
     },
     {
       label: "xG error",
@@ -183,12 +207,7 @@ export default async function LandingPage() {
 
         <div className="relative mx-auto grid max-w-[1320px] items-center gap-12 px-5 py-14 sm:px-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-12 lg:py-20">
           <div className="animate-rise max-w-2xl">
-            <div className="inline-flex items-center gap-2.5 border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-white/65 backdrop-blur-sm">
-              <span className="animate-glow h-1.5 w-1.5 rounded-full bg-[var(--color-brand)]" />
-              model-driven premier league analysis
-            </div>
-
-            <h1 className="mt-7 font-display text-[clamp(2.8rem,6vw,5.25rem)] font-light leading-[0.92] tracking-[-0.05em] text-white">
+            <h1 className="font-display text-[clamp(2.8rem,6vw,5.25rem)] font-light leading-[0.92] tracking-[-0.05em] text-white">
               Premier League,
               <br />
               <span className="text-[var(--color-brand-bright)]">modelled</span>{" "}
@@ -238,7 +257,8 @@ export default async function LandingPage() {
       </section>
 
       <section aria-label="Model record" className="py-12 sm:py-14">
-        <div className="grid grid-cols-2 gap-px border border-[var(--color-rule)] bg-[var(--color-rule)] sm:grid-cols-4">
+        <p className="eyebrow mb-4">{seasonLabel} season accuracy</p>
+        <div className="grid grid-cols-1 gap-px border border-[var(--color-rule)] bg-[var(--color-rule)] sm:grid-cols-3">
           {stats.map((stat) => (
             <FeaturedStat key={stat.label} {...stat} />
           ))}

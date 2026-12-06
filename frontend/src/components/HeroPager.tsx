@@ -214,33 +214,46 @@ export default function HeroPager({ fixtures }: { fixtures: Fixture[] }) {
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
-                <div>
-                  <div className="text-[10px] uppercase tracking-[0.18em] text-white/50">
-                    model pick
+              <div className="mt-5 border-t border-white/10 pt-4">
+                <div className="text-[11px] uppercase tracking-[0.2em] text-[#A0A0A0]">
+                  MODEL PICK
+                </div>
+                <div className="mt-3 text-[21px] font-semibold leading-tight text-white">
+                  {OUTCOME_LABEL[pick!.pick]}{" "}
+                  <span className="tabular text-[var(--color-brand-bright)]">
+                    {pct(pick!.prob)}
+                  </span>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <div className="text-[11px] uppercase tracking-[0.14em] text-[#A0A0A0]">
+                      xG
+                    </div>
+                    <div className="mt-1 tabular text-[15px] text-white">
+                      {fixed(prediction.expected_home_goals)} –{" "}
+                      {fixed(prediction.expected_away_goals)}
+                    </div>
                   </div>
-                  <div className="mt-0.5 text-sm font-medium text-white">
-                    {OUTCOME_LABEL[pick!.pick]}{" "}
-                    <span className="tabular text-[var(--color-brand-bright)]">
-                      {pct(pick!.prob)}
-                    </span>
+                  <div>
+                    <div className="text-[11px] uppercase tracking-[0.14em] text-[#A0A0A0]">
+                      Over 2.5 goals
+                    </div>
+                    <div className="mt-1 tabular text-[15px] text-white">
+                      {pct(prediction.over_2_5)}
+                    </div>
                   </div>
                 </div>
-                <div className="text-right text-[11px] leading-5 text-white/55">
-                  <div>
-                    xg {fixed(prediction.expected_home_goals)} –{" "}
-                    {fixed(prediction.expected_away_goals)}
-                  </div>
-                  <div>over 2.5 {pct(prediction.over_2_5)}</div>
+
+                <div className="mt-4 border-t border-white/10 pt-3">
+                  <Link
+                    href={`/matches/${fixture.id}`}
+                    className="inline-flex items-center gap-2 text-[13px] font-medium text-white/80 transition-colors hover:text-[var(--color-brand-bright)]"
+                  >
+                    full match analysis <span aria-hidden="true">→</span>
+                  </Link>
                 </div>
               </div>
-
-              <Link
-                href={`/matches/${fixture.id}`}
-                className="mt-4 inline-flex items-center gap-2 text-[13px] font-medium text-white/80 transition-colors hover:text-[var(--color-brand-bright)]"
-              >
-                full match analysis <span aria-hidden="true">→</span>
-              </Link>
             </>
           ) : (
             <div className="mt-5 border-t border-white/10 pt-4 text-sm text-white/55">
