@@ -1,4 +1,9 @@
 /** @type {import('next').NextConfig} */
+const apiOrigin = (process.env.API_ORIGIN || "http://127.0.0.1:8000").replace(
+  /\/$/,
+  ""
+);
+
 const nextConfig = {
   output: "standalone",
   agentRules: false,
@@ -10,7 +15,7 @@ const nextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "http://127.0.0.1:8000/:path*",
+        destination: `${apiOrigin}/:path*`,
       },
     ];
   },

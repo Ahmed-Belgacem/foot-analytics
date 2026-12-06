@@ -29,6 +29,8 @@ comparison, team analytics, standings, and an EV/Kelly **value-bet engine**
 ```env
 DATABASE_URL=postgresql+psycopg2://foot:foot@localhost:5432/foot
 ODDS_API_KEY=your_the_odds_api_key
+# for public hosting, set your frontend origin (comma-separated)
+# CORS_ORIGINS=https://your-domain.com
 ```
 
 ## Run it locally
@@ -98,6 +100,18 @@ the season auto-advances once the new one kicks off.
 | `GET /values/today` | Today's positive-EV bets ranked by EV |
 | `GET /standings/current` | Current-season league table (auto-detected) |
 | `GET /teams/{id}` | Team profile (current season) |
+
+## Host it publicly
+
+The free, realistic setup: **Vercel** (frontend) + **Render/Fly/Railway** (backend, free tier may sleep) + **Neon/Supabase** (free Postgres). Predictions stored in the DB keep the UI working even if the backend sleeps; the sync job is the part that won't stay reliably free.
+
+1. Create a managed Postgres DB and set `DATABASE_URL` (use the `postgresql+psycopg2://...` form).
+2. Deploy `backend/` as a web service (Docker or Python). Set envs: `DATABASE_URL`, `ODDS_API_KEY` (optional), `CORS_ORIGINS=https://<your-frontend-domain>`. Health check: `/health`.
+3. Deploy `frontend/` on Vercel (root `frontend/`). Set `NEXT_PUBLIC_API_URL=https://<your-backend-domain>` (or leave empty and set `API_ORIGIN` when self-hosting with the rewrite). 
+4. One-time data load against the hosted DB (from `backend/`): `python scripts/etl_historical.py` then `python scripts/run_schedule.py --once`.
+5. (Optional) run `python scripts/run_schedule.py` as a worker/cron to refresh fixtures + predictions.
+
+`docker-compose.yml` also runs the whole stack (db + backend + frontend + sync) on a single VPS.
 
 ## Project layout
 
