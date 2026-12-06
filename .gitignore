@@ -31,3 +31,8 @@ backend/data/*.csv
 
 # OS
 .DS_Store
+# Local archives and session notes
+frontend.rar
+lastsession.md
+session-*.md
+backup.dump

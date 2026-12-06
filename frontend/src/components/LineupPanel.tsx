@@ -9,7 +9,7 @@ function StarterRow({ p }: { p: LineupPlayer }) {
         </span>
         <span className="truncate">
           {p.name ?? "?"}
-          {p.captain && <span className="ml-1 text-xs text-[var(--color-brand)]">(C)</span>}
+          {p.captain && <span className="ml-1 text-xs text-[var(--color-brand-bright)]">(C)</span>}
         </span>
       </span>
       <span className="shrink-0 pl-2 text-xs text-[var(--color-text-dim)]">

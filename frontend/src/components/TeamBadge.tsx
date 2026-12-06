@@ -1,27 +1,7 @@
-const COLORS = [
-  "#0b7a3d",
-  "#1d4ed8",
-  "#b45309",
-  "#7c3aed",
-  "#be123c",
-  "#0e7490",
-  "#4d7c0f",
-  "#9a3412",
-  "#4338ca",
-  "#a21caf",
-  "#15803d",
-  "#b91c1c",
-  "#0369a1",
-  "#854d0e",
-];
+"use client";
 
-function hash(value: string): number {
-  let h = 0;
-  for (let i = 0; i < value.length; i += 1) {
-    h = (h * 31 + value.charCodeAt(i)) >>> 0;
-  }
-  return h;
-}
+import { useEffect, useState } from "react";
+import { crestForTeam } from "@/lib/teamLogos";
 
 export function teamInitials(name: string): string {
   const words = name
@@ -39,6 +19,7 @@ const SIZES = {
   sm: "h-6 w-6 text-[9px]",
   md: "h-8 w-8 text-[11px]",
   lg: "h-12 w-12 text-sm",
+  xl: "h-16 w-16 text-base",
 } as const;
 
 export default function TeamBadge({
@@ -48,14 +29,37 @@ export default function TeamBadge({
   name: string;
   size?: keyof typeof SIZES;
 }) {
-  const color = COLORS[hash(name) % COLORS.length];
+  const crest = crestForTeam(name);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [name]);
+
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold tracking-wide text-white ring-1 ring-black/5 ${SIZES[size]}`}
-      style={{ backgroundColor: color }}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full ${
+        SIZES[size]
+      } ${
+        crest && !failed
+          ? ""
+          : "bg-[var(--color-surface-light)] font-bold tracking-wide text-[var(--color-brand-bright)] ring-1 ring-white/10"
+      }`}
     >
-      {teamInitials(name)}
+      {crest && !failed ? (
+        // eslint-disable-next-line @next/next/no-img-element -- 250px local PNGs; no optimizer needed
+        <img
+          src={crest}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+        />
+      ) : (
+        teamInitials(name)
+      )}
     </span>
   );
 }

@@ -56,18 +56,18 @@ export default function DateStrip({
             type="button"
             onClick={() => onSelect(item.date)}
             aria-pressed={active}
-            className={`flex min-w-[3.9rem] shrink-0 flex-col items-center rounded-md px-2 py-1.5 text-center transition-colors ${
+            className={`flex min-w-[3.9rem] shrink-0 flex-col items-center border px-2 py-1.5 text-center transition-colors ${
               active
-                ? "bg-[var(--color-btn)] text-[var(--color-btn-text)]"
-                : "text-[var(--color-text-dim)] hover:bg-[var(--color-surface-light)] hover:text-[var(--color-text)]"
+                ? "border-[var(--color-brand)]/60 bg-[var(--color-brand)]/10 text-[var(--color-text)]"
+                : "border-transparent text-[var(--color-text-dim)] hover:border-[var(--color-rule)] hover:bg-[var(--color-surface-light)] hover:text-[var(--color-text)]"
             }`}
           >
             <span
-              className={`text-[9px] font-bold uppercase tracking-wider ${
+              className={`text-[9px] font-medium uppercase tracking-[0.16em] ${
                 active
-                  ? "text-[var(--color-btn-text)]/60"
+                  ? "text-[var(--color-brand-bright)]"
                   : isToday
-                    ? "text-[var(--color-brand)]"
+                    ? "text-[var(--color-brand-bright)]"
                     : ""
               }`}
             >
@@ -77,8 +77,8 @@ export default function DateStrip({
               {p.day}
             </span>
             <span
-              className={`text-[9px] uppercase tracking-wide ${
-                active ? "text-[var(--color-btn-text)]/60" : ""
+              className={`text-[9px] uppercase tracking-[0.12em] ${
+                active ? "text-[var(--color-text-dim)]" : ""
               }`}
             >
               {p.month} · {item.count}

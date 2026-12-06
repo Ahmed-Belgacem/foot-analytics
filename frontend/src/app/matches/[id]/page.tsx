@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { fetchMatch, fetchMatchAnalysis } from "@/lib/api";
 import ConfidenceGauge from "@/components/ConfidenceGauge";
 import InjuryPanel from "@/components/InjuryPanel";
 import LineupPanel from "@/components/LineupPanel";
 import OddsComparison from "@/components/OddsComparison";
+import TeamBadge from "@/components/TeamBadge";
 import TeamStatsPanel from "@/components/TeamStatsPanel";
 
 export async function generateMetadata({
@@ -13,7 +15,7 @@ export async function generateMetadata({
   const { id } = await params;
   const match = await fetchMatch(id);
   return {
-    title: `${match.home_team?.name} vs ${match.away_team?.name} — Foot Analytics`,
+    title: `${match.home_team?.name} vs ${match.away_team?.name}`,
   };
 }
 
@@ -31,9 +33,9 @@ function pct(x: number): string {
 function ProbBar({ home, draw, away }: { home: number; draw: number; away: number }) {
   return (
     <div className="flex h-6 w-full overflow-hidden rounded-full bg-[var(--color-surface-light)]">
-      <div style={{ width: `${home * 100}%` }} className="bg-emerald-500 transition-all" title={`Home ${pct(home)}`} />
-      <div style={{ width: `${draw * 100}%` }} className="bg-gray-400 transition-all" title={`Draw ${pct(draw)}`} />
-      <div style={{ width: `${away * 100}%` }} className="bg-sky-500 transition-all" title={`Away ${pct(away)}`} />
+      <div style={{ width: `${home * 100}%` }} className="bg-[var(--color-brand)] transition-all" title={`Home ${pct(home)}`} />
+      <div style={{ width: `${draw * 100}%` }} className="bg-[var(--color-draw)] transition-all" title={`Draw ${pct(draw)}`} />
+      <div style={{ width: `${away * 100}%` }} className="bg-[var(--color-away)] transition-all" title={`Away ${pct(away)}`} />
     </div>
   );
 }
@@ -53,38 +55,57 @@ export default async function MatchPage({
   const scheduled = match.status === "scheduled";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="card p-6">
-        <div className="mb-2 flex items-center justify-between text-xs text-[var(--color-text-dim)]">
+      <div className="border border-[var(--color-rule)] bg-[var(--color-surface)] p-6 sm:p-8">
+        <h1 className="sr-only">
+          {match.home_team?.name} vs {match.away_team?.name} — {fmtDate(match.date)}
+        </h1>
+        <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[var(--color-text-dim)]">
           <span>{fmtDate(match.date)}</span>
-          <span className="rounded bg-[var(--color-surface-light)] px-2 py-0.5 capitalize">
-            {scheduled ? "Upcoming" : `FT ${match.home_goals} - ${match.away_goals}`}
+          <span className="border border-white/10 px-2 py-0.5 tracking-[0.14em]">
+            {scheduled ? "upcoming" : `FT ${match.home_goals} – ${match.away_goals}`}
           </span>
         </div>
-        <h1 className="flex items-center justify-between gap-4 text-xl font-bold">
-          <span className="flex-1 text-left">
-            <a href={`/teams/${match.home_team_id}`} className="transition-colors hover:text-[var(--color-brand)]">
+
+        <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <Link
+            href={`/teams/${match.home_team_id}`}
+            className="group flex flex-col items-center gap-2 text-center"
+          >
+            <TeamBadge name={match.home_team?.name ?? "Home"} size="xl" />
+            <span className="text-base font-medium leading-tight transition-colors group-hover:text-[var(--color-brand-bright)]">
               {match.home_team?.name}
-            </a>
+            </span>
+          </Link>
+
+          <span className="font-display text-xs uppercase tracking-[0.2em] text-[var(--color-text-dim)]">
+            v
           </span>
-          <span className="text-[var(--color-text-dim)]">vs</span>
-          <span className="flex-1 text-right">
-            <a href={`/teams/${match.away_team_id}`} className="transition-colors hover:text-[var(--color-brand)]">
+
+          <Link
+            href={`/teams/${match.away_team_id}`}
+            className="group flex flex-col items-center gap-2 text-center"
+          >
+            <TeamBadge name={match.away_team?.name ?? "Away"} size="xl" />
+            <span className="text-base font-medium leading-tight transition-colors group-hover:text-[var(--color-brand-bright)]">
               {match.away_team?.name}
-            </a>
-          </span>
-        </h1>
+            </span>
+          </Link>
+        </div>
+
         {match.season && (
-          <div className="mt-1 text-center text-xs text-[var(--color-text-dim)]">{match.season}</div>
+          <div className="eyebrow mt-6 text-center">{match.season}</div>
         )}
       </div>
 
       {/* Prediction */}
       {pred && (
-        <div className="card p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-[var(--color-brand)]">Model Prediction</h2>
+        <div className="border border-[var(--color-rule)] bg-[var(--color-surface)] p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="font-display text-xl font-medium tracking-[-0.02em] text-[var(--color-brand-bright)]">
+              Model prediction
+            </h2>
             <ConfidenceGauge confidence={pred.confidence ?? 0} size={80} />
           </div>
 
@@ -94,22 +115,34 @@ export default async function MatchPage({
             <span className="w-24 truncate text-right text-sm font-medium">{match.away_team?.name}</span>
           </div>
 
-          <div className="mb-4 grid grid-cols-3 gap-2 text-center text-sm">
+          <div className="mb-5 grid grid-cols-3 gap-2 text-center">
             <div>
-              <div className="text-emerald-700 dark:text-emerald-400">{pct(pred.home_win)}</div>
-              <div className="text-xs text-[var(--color-text-dim)]">Home win</div>
+              <div className="tabular font-display text-xl text-[#ff7386]">
+                {pct(pred.home_win)}
+              </div>
+              <div className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-[var(--color-text-dim)]">
+                Home win
+              </div>
             </div>
             <div>
-              <div className="text-[var(--color-text-dim)]">{pct(pred.draw)}</div>
-              <div className="text-xs text-[var(--color-text-dim)]">Draw</div>
+              <div className="tabular font-display text-xl text-[var(--color-text)]">
+                {pct(pred.draw)}
+              </div>
+              <div className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-[var(--color-text-dim)]">
+                Draw
+              </div>
             </div>
             <div>
-              <div className="text-sky-700 dark:text-sky-400">{pct(pred.away_win)}</div>
-              <div className="text-xs text-[var(--color-text-dim)]">Away win</div>
+              <div className="tabular font-display text-xl text-[var(--color-text)]">
+                {pct(pred.away_win)}
+              </div>
+              <div className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-[var(--color-text-dim)]">
+                Away win
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-[var(--color-border)] pt-3 text-sm">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-[var(--color-rule)] pt-4 text-sm">
             <span>
               Expected goals:{" "}
               <b>{pred.expected_home_goals.toFixed(2)}</b> - <b>{pred.expected_away_goals.toFixed(2)}</b>
@@ -127,14 +160,16 @@ export default async function MatchPage({
       )}
 
       {!pred && (
-        <div className="card p-6 text-sm text-[var(--color-text-dim)]">
+        <div className="border border-[var(--color-rule)] bg-[var(--color-surface)] p-6 text-sm text-[var(--color-text-dim)]">
           No prediction available for this match.
         </div>
       )}
 
       {/* Team news — injuries + confirmed lineups (~1h before kickoff) */}
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Team news & lineups</h2>
+        <h2 className="mb-4 font-display text-2xl font-medium tracking-[-0.02em]">
+          Team news &amp; lineups
+        </h2>
 
         {analysis.injuries?.home.length || analysis.injuries?.away.length ? (
           <div className="grid gap-4 md:grid-cols-2">
@@ -149,7 +184,7 @@ export default async function MatchPage({
             {analysis.lineups.away && <LineupPanel side={analysis.lineups.away} />}
           </div>
         ) : (
-          <div className="card p-6 text-sm text-[var(--color-text-dim)]">
+          <div className="border border-[var(--color-rule)] bg-[var(--color-surface)] p-6 text-sm text-[var(--color-text-dim)]">
             {scheduled
               ? "Confirmed lineups appear here around one hour before kickoff, once announced."
               : "No lineup data recorded for this match."}
@@ -159,7 +194,7 @@ export default async function MatchPage({
 
       {/* Odds */}
       <section>
-        <h2 className="mb-3 text-lg font-semibold">
+        <h2 className="mb-4 font-display text-2xl font-medium tracking-[-0.02em]">
           {scheduled ? "Odds comparison (live)" : "Odds comparison (closing)"}
         </h2>
         <div className="card p-4">
@@ -169,7 +204,9 @@ export default async function MatchPage({
 
       {/* Team stats */}
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Team analysis</h2>
+        <h2 className="mb-4 font-display text-2xl font-medium tracking-[-0.02em]">
+          Team analysis
+        </h2>
         <div className="grid gap-4 md:grid-cols-2">
           {analysis.home_stats && (
             <TeamStatsPanel teamName={analysis.home_team ?? "Home"} stats={analysis.home_stats} />

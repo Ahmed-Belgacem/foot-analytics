@@ -7,9 +7,9 @@ type Outcome = "H" | "D" | "A";
 const LABEL: Record<Outcome, string> = { H: "Home", D: "Draw", A: "Away" };
 
 const PICK_STYLE: Record<Outcome, string> = {
-  H: "border-emerald-600/25 bg-emerald-600/10 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-300",
-  D: "border-amber-600/25 bg-amber-600/10 text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300",
-  A: "border-blue-600/25 bg-blue-600/10 text-blue-800 dark:border-blue-400/30 dark:bg-blue-400/10 dark:text-blue-300",
+  H: "border-[var(--color-brand)]/35 bg-[var(--color-brand)]/10 text-[#ff7386]",
+  D: "border-white/15 bg-white/[0.04] text-[var(--color-text-dim)]",
+  A: "border-white/20 bg-white/[0.06] text-[var(--color-text)]",
 };
 
 function pickFromPrediction(prediction: FixturePrediction): {
@@ -92,8 +92,8 @@ export default function MatchRow({ match }: { match: Fixture }) {
           <span
             className={`text-xs font-bold ${
               correct
-                ? "text-emerald-700 dark:text-emerald-400"
-                : "text-rose-600 dark:text-rose-400"
+                ? "text-[var(--color-brand-bright)]"
+                : "text-[var(--color-text-dim)]"
             }`}
             title={correct ? "Model pick correct" : "Model pick wrong"}
           >

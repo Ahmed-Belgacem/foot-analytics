@@ -27,10 +27,10 @@ function outcome(home: number, away: number): "H" | "D" | "A" {
 
 function pickColor(pick: string) {
   return pick === "H"
-    ? "text-emerald-700 dark:text-emerald-400"
+    ? "text-[#ff7386]"
     : pick === "D"
-      ? "text-amber-700 dark:text-amber-400"
-      : "text-sky-700 dark:text-sky-400";
+      ? "text-[var(--color-text)]"
+      : "text-[var(--color-text-dim)]";
 }
 
 function brierOf(r: ModelPerformanceRow) {
@@ -60,9 +60,13 @@ function StatCard({
 }) {
   return (
     <div className="card p-4">
-      <p className="text-xs uppercase tracking-wide text-[var(--color-text-dim)]">{label}</p>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
-      {hint && <p className="mt-1 text-xs text-[var(--color-text-dim)]">{hint}</p>}
+      <p className="eyebrow">{label}</p>
+      <p className="mt-2 tabular font-display text-3xl font-light tracking-[-0.03em]">
+        {value}
+      </p>
+      {hint && (
+        <p className="mt-1 text-xs text-[var(--color-text-dim)]">{hint}</p>
+      )}
     </div>
   );
 }
@@ -117,16 +121,21 @@ export default function PerformancePage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Model performance</h1>
-        <p className="text-sm text-[var(--color-text-dim)]">
-          {data?.season ? `${data.season} season · ` : ""}stored pre-match 1X2 predictions compared
-          with the actual results.
+      <div className="mb-8">
+        <p className="eyebrow">
+          {data?.season ? `${data.season} season` : "Model record"}
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-medium tracking-[-0.04em] sm:text-5xl">
+          Model performance
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-text-dim)]">
+          Stored pre-match 1X2 predictions compared with the actual results —
+          an out-of-sample record, graded after every match.
         </p>
       </div>
 
       {error && (
-        <div className="mb-6 rounded border border-rose-500/50 bg-rose-500/10 p-4 text-sm">
+        <div className="mb-6 border border-[var(--color-brand)]/40 bg-[var(--color-brand)]/10 p-4 text-sm text-[#ff8b9b]">
           {error} — is the backend running on port 8000?
         </div>
       )}
@@ -220,7 +229,7 @@ export default function PerformancePage() {
                         <td className="py-2 pr-2">
                           <Link
                             href={`/matches/${r.match_id}`}
-                            className="font-medium hover:text-[var(--color-brand)]"
+                            className="font-medium hover:text-[var(--color-brand-bright)]"
                           >
                             {r.home} v {r.away}
                           </Link>
@@ -242,9 +251,9 @@ export default function PerformancePage() {
                         </td>
                         <td className="py-2 pr-4 text-right whitespace-nowrap">
                           {r.correct ? (
-                            <span className="text-emerald-700 dark:text-emerald-400">✓ {PICK_LABEL[actual]}</span>
+                            <span className="text-[var(--color-brand-bright)]">✓ {PICK_LABEL[actual]}</span>
                           ) : (
-                            <span className="text-rose-600 dark:text-rose-400">✗ {PICK_LABEL[actual]}</span>
+                            <span className="text-[var(--color-text-dim)]">✗ {PICK_LABEL[actual]}</span>
                           )}
                         </td>
                       </tr>

@@ -1,29 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Script from "next/script";
-import { Inter, Newsreader } from "next/font/google";
+import { Outfit } from "next/font/google";
 import SiteNav from "@/components/SiteNav";
-import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
 
-const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("foot-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}var r=document.documentElement;r.dataset.theme=t;r.style.colorScheme=t;}catch(e){}})();`;
-
-const inter = Inter({
+const outfit = Outfit({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-newsreader",
+  variable: "--font-outfit",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Foot Analytics — Premier League model predictions",
-    template: "%s · Foot Analytics",
+    default: "FootAnalytics — Premier League model predictions",
+    template: "%s · FootAnalytics",
   },
   description:
     "An independent Poisson model of the Premier League: 1X2 and over/under probabilities, value against the bookmakers, and a public record graded after every match.",
@@ -37,86 +27,113 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="dark"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} ${newsreader.variable}`}
+      className={outfit.variable}
     >
       <body className="flex min-h-screen flex-col">
-        <Script id="theme-init" strategy="beforeInteractive">
-          {THEME_SCRIPT}
-        </Script>
-        <div className="h-[3px] w-full bg-[var(--color-pl-purple)]" />
-        <header className="sticky top-0 z-40 border-b border-[var(--color-rule)] bg-[var(--color-surface)]/95 backdrop-blur">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+        <a
+          href="#main"
+          className="sr-only z-50 focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:rounded focus:bg-[var(--color-brand)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        >
+          Skip to content
+        </a>
+
+        <div
+          aria-hidden="true"
+          className="h-px w-full bg-gradient-to-r from-transparent via-[var(--color-brand)] to-transparent"
+        />
+
+        <header className="sticky top-0 z-40 border-b border-[var(--color-rule)] bg-[#050304]/80 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-6 px-4 py-3 sm:px-6 lg:h-16 lg:flex-nowrap lg:py-0">
             <Link
               href="/"
-              aria-label="Foot Analytics home"
-              className="flex shrink-0 items-baseline gap-1.5"
+              aria-label="FootAnalytics home"
+              className="group shrink-0"
             >
-              <span className="font-display text-[26px] font-semibold leading-none tracking-tight">
-                Foot
-              </span>
-              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--color-brand)]">
-                Analytics
+              <span className="font-display text-[21px] font-semibold leading-none tracking-[-0.045em] text-[var(--color-text)]">
+                Foot<span className="text-[var(--color-brand-bright)] transition-colors group-hover:text-white">Analytics</span>
               </span>
             </Link>
-            <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+
+            <div className="w-full min-w-0 sm:ml-auto sm:w-auto">
               <SiteNav />
-              <ThemeToggle />
             </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
+        <main
+          id="main"
+          className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-8 sm:px-6 sm:py-10"
+        >
           {children}
         </main>
 
-        <footer className="mt-16 border-t border-[var(--color-rule)] bg-[var(--color-surface)]">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+        <footer className="mt-20 border-t border-[var(--color-rule)] bg-[var(--color-surface)]/60">
+          <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_0.7fr_1fr]">
             <div>
-              <div className="font-display text-xl font-semibold">
-                Foot Analytics
+              <div className="font-display text-xl font-semibold tracking-[-0.04em]">
+                Foot<span className="text-[var(--color-brand-bright)]">Analytics</span>
               </div>
-              <p className="mt-2 max-w-xs text-sm leading-6 text-[var(--color-text-dim)]">
+              <p className="mt-3 max-w-sm text-sm leading-6 text-[var(--color-text-dim)]">
                 An independent, public model of the Premier League. Every
                 probability comes from a Poisson goals model fitted only on
                 results available before kickoff.
               </p>
             </div>
+
             <div>
               <div className="eyebrow">Sections</div>
-              <ul className="mt-3 space-y-2 text-sm">
+              <ul className="mt-4 space-y-2.5 text-sm lowercase">
                 <li>
-                  <Link href="/fixtures" className="hover:text-[var(--color-brand)]">
-                    Fixtures &amp; results
+                  <Link
+                    href="/fixtures"
+                    className="text-[var(--color-text-dim)] transition-colors hover:text-[var(--color-brand-bright)]"
+                  >
+                    fixtures &amp; results
                   </Link>
                 </li>
                 <li>
-                  <Link href="/standings" className="hover:text-[var(--color-brand)]">
-                    Standings
+                  <Link
+                    href="/standings"
+                    className="text-[var(--color-text-dim)] transition-colors hover:text-[var(--color-brand-bright)]"
+                  >
+                    standings
                   </Link>
                 </li>
                 <li>
-                  <Link href="/performance" className="hover:text-[var(--color-brand)]">
-                    Model performance
+                  <Link
+                    href="/performance"
+                    className="text-[var(--color-text-dim)] transition-colors hover:text-[var(--color-brand-bright)]"
+                  >
+                    model performance
                   </Link>
                 </li>
                 <li>
-                  <Link href="/goals" className="hover:text-[var(--color-brand)]">
-                    Goals &amp; xG
+                  <Link
+                    href="/goals"
+                    className="text-[var(--color-text-dim)] transition-colors hover:text-[var(--color-brand-bright)]"
+                  >
+                    goals &amp; xg
                   </Link>
                 </li>
               </ul>
             </div>
+
             <div>
               <div className="eyebrow">Responsible use</div>
-              <p className="mt-3 text-sm leading-6 text-[var(--color-text-dim)]">
+              <p className="mt-4 text-sm leading-6 text-[var(--color-text-dim)]">
                 This site is informational only and is not betting advice.
                 Probabilities are estimates, not guarantees. If you gamble,
                 only stake what you can afford to lose.
               </p>
-              <p className="mt-3 text-xs text-[var(--color-text-dim)]">
-                © {new Date().getFullYear()} Foot Analytics
+              <p className="mt-4 text-xs leading-5 text-[var(--color-text-dim)]/70">
+                Club crests are the trademarks of their respective owners and
+                are used here for identification only.
+              </p>
+              <p className="mt-3 text-xs text-[var(--color-text-dim)]/70">
+                © {new Date().getFullYear()} FootAnalytics
               </p>
             </div>
           </div>

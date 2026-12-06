@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { fetchTeam } from "@/lib/api";
 import type { TeamProfile } from "@/lib/types";
+import TeamBadge from "@/components/TeamBadge";
 
 function fmtDate(d: string): string {
   return new Date(d + (d.length === 10 ? "T00:00:00" : "")).toLocaleDateString("en-GB", {
@@ -23,8 +24,12 @@ function FormBadges({ form }: { form: string[] }) {
       {form.map((r, i) => (
         <span
           key={i}
-          className={`flex h-6 w-6 items-center justify-center rounded text-xs font-bold text-white ${
-            r === "W" ? "bg-emerald-500" : r === "D" ? "bg-slate-400" : "bg-rose-500"
+          className={`flex h-6 w-6 items-center justify-center rounded text-xs font-bold ${
+            r === "W"
+              ? "bg-[var(--color-brand)] text-white"
+              : r === "D"
+                ? "bg-white/15 text-[var(--color-text)]"
+                : "bg-[var(--color-surface-light)] text-[var(--color-text-dim)] ring-1 ring-white/10"
           }`}
         >
           {r}
@@ -43,7 +48,7 @@ function RecordGrid({
 }) {
   return (
     <div className="card p-4">
-      <h3 className="mb-2 text-sm font-semibold text-[var(--color-brand)]">{title}</h3>
+      <h3 className="mb-2 text-sm font-semibold text-[var(--color-brand-bright)]">{title}</h3>
       {rec.played === 0 ? (
         <div className="py-4 text-center text-sm text-[var(--color-text-dim)]">
           No games played so far.
@@ -76,7 +81,7 @@ function RecordGrid({
 function Stat({ label, value, green, red }: { label: string; value: number; green?: boolean; red?: boolean }) {
   return (
     <div>
-      <div className={`text-lg font-semibold ${green ? "text-emerald-700 dark:text-emerald-400" : red ? "text-rose-600 dark:text-rose-400" : ""}`}>
+      <div className={`text-lg font-semibold tabular ${green ? "text-[var(--color-brand-bright)]" : red ? "text-[var(--color-text-dim)]" : ""}`}>
         {value}
       </div>
       <div className="text-xs text-[var(--color-text-dim)]">{label}</div>
@@ -102,7 +107,7 @@ export default function TeamPage() {
 
   if (error) {
     return (
-      <div className="rounded border border-rose-500/50 bg-rose-500/10 p-4 text-sm">
+      <div className="border border-[var(--color-brand)]/40 bg-[var(--color-brand)]/10 p-4 text-sm text-[#ff8b9b]">
         {error} — is the backend running on port 8000?
       </div>
     );
@@ -114,19 +119,22 @@ export default function TeamPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">{data.team.name}</h1>
-        <p className="text-sm text-[var(--color-text-dim)]">
-          {data.season} season
+      <div className="mb-8 flex flex-wrap items-center gap-4">
+        <TeamBadge name={data.team.name} size="xl" />
+        <div>
+          <p className="eyebrow">{data.season} season</p>
+          <h1 className="mt-2 font-display text-4xl font-medium tracking-[-0.04em] sm:text-5xl">
+            {data.team.name}
+          </h1>
           {data.position != null && (
-            <span className="ml-2 rounded bg-[var(--color-surface-light)] px-2 py-0.5">
+            <span className="mt-2 inline-block border border-[var(--color-brand)]/40 px-2 py-0.5 text-[11px] text-[var(--color-brand-bright)]">
               {data.position}. place
             </span>
           )}
-        </p>
+        </div>
       </div>
 
-      <div className="mb-6 card flex items-center justify-between p-4">
+      <div className="mb-8 flex items-center justify-between border border-[var(--color-rule)] bg-[var(--color-surface)] p-5">
         <div>
           <div className="text-xs uppercase tracking-wide text-[var(--color-text-dim)]">Current form</div>
           <FormBadges form={data.form} />
@@ -150,7 +158,9 @@ export default function TeamPage() {
       </div>
 
       <section className="mb-8">
-        <h2 className="mb-3 text-lg font-semibold text-[var(--color-brand)]">Recent results</h2>
+        <h2 className="mb-4 font-display text-2xl font-medium tracking-[-0.02em]">
+          Recent results
+        </h2>
         {data.recent_results.length === 0 ? (
           <div className="card p-4 text-sm text-[var(--color-text-dim)]">
             No games played so far this season.
@@ -165,8 +175,12 @@ export default function TeamPage() {
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className={`flex h-6 w-6 items-center justify-center rounded text-xs font-bold text-white ${
-                      r.result === "W" ? "bg-emerald-500" : r.result === "D" ? "bg-slate-400" : "bg-rose-500"
+                    className={`flex h-6 w-6 items-center justify-center rounded text-xs font-bold ${
+                      r.result === "W"
+                        ? "bg-[var(--color-brand)] text-white"
+                        : r.result === "D"
+                          ? "bg-white/15 text-[var(--color-text)]"
+                          : "bg-[var(--color-surface-light)] text-[var(--color-text-dim)] ring-1 ring-white/10"
                     }`}
                   >
                     {r.result}
@@ -184,7 +198,9 @@ export default function TeamPage() {
 
       {data.upcoming.length > 0 && (
         <section>
-          <h2 className="mb-3 text-lg font-semibold text-[var(--color-brand)]">Upcoming fixtures</h2>
+          <h2 className="mb-4 font-display text-2xl font-medium tracking-[-0.02em]">
+            Upcoming fixtures
+          </h2>
           <div className="card divide-y divide-[var(--color-border)]/40">
             {data.upcoming.map((u) => (
               <Link

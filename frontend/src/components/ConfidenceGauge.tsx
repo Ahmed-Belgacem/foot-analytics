@@ -4,9 +4,9 @@ interface Props {
 }
 
 function toneColor(c: number): string {
-  if (c >= 70) return "var(--color-positive)"; // high confidence
-  if (c >= 45) return "var(--color-warning)"; // medium
-  return "var(--color-negative)"; // low
+  if (c >= 70) return "var(--color-text)"; // high confidence
+  if (c >= 45) return "var(--color-draw)"; // medium
+  return "var(--color-brand)"; // low
 }
 
 export default function ConfidenceGauge({ confidence, size = 88 }: Props) {
