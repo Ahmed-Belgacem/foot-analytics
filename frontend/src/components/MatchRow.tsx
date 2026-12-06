@@ -7,9 +7,9 @@ type Outcome = "H" | "D" | "A";
 const LABEL: Record<Outcome, string> = { H: "Home", D: "Draw", A: "Away" };
 
 const PICK_STYLE: Record<Outcome, string> = {
-  H: "border-[var(--color-brand)]/35 bg-[var(--color-brand)]/10 text-[#ff7386]",
-  D: "border-white/15 bg-white/[0.04] text-[var(--color-text-dim)]",
-  A: "border-white/20 bg-white/[0.06] text-[var(--color-text)]",
+  H: "bg-[var(--color-brand)] text-white hover:bg-[#cc1d34] active:bg-[#b81a2f]",
+  D: "bg-[#3a0f1a] text-[#ff8fa0] hover:bg-[#340d17] active:bg-[#2e0b14]",
+  A: "bg-[#2a2a2a] text-[#f6f1f2] hover:bg-[#262626] active:bg-[#212121]",
 };
 
 function pickFromPrediction(prediction: FixturePrediction): {
@@ -81,7 +81,7 @@ export default function MatchRow({ match }: { match: Fixture }) {
       <div className="col-span-4 flex items-center justify-end gap-2 sm:col-span-1">
         {pick && (
           <span
-            className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-semibold sm:text-[11px] ${PICK_STYLE[pick.pick]}`}
+            className={`inline-flex items-center gap-1 rounded px-[7px] py-[3px] text-[10px] font-semibold transition-colors sm:text-[11px] ${PICK_STYLE[pick.pick]}`}
             title={`${LABEL[pick.pick]} win · ${Math.round(pick.prob * 100)}% model probability`}
           >
             {LABEL[pick.pick]}{" "}
