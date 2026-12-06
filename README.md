@@ -11,6 +11,13 @@ comparison, team analytics, standings, and an EV/Kelly **value-bet engine**
   walk-forward backtested across 33 seasons / 4,560 held-out matches.
   See `DESIGN.md` for the honest results and the model R&D verdict.
 
+## Screenshots
+
+![Landing page hero](ss/1.png)
+![Season accuracy and fixtures](ss/2.png)
+![Model pick card](ss/3.png)
+![Landing page](ss/4.png)
+
 ## Prerequisites
 
 - Python 3.12 (venv with the project's installed packages — the repo has been
